@@ -1,7 +1,6 @@
 package com.CV.PlantOps.Auth.Service;
 
-
-
+import com.CV.PlantOps.Auth.Entity.CustomUserDetails;
 import com.CV.PlantOps.Users.Entity.User;
 import com.CV.PlantOps.Users.Repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -21,13 +20,15 @@ public class CustomUserDetailsService implements UserDetailsService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: "+ email));
 
+
+        return new CustomUserDetails(user);
         // Convertimos nuestro Usuario a un objeto que Spring Security entiende (UserDetails)
-        return org.springframework.security.core.userdetails.User.builder()
+        /*return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getEmail())
                 .password(user.getPassword())
                 .roles(user.getRole().name())
                 .disabled(!user.getActive())
-                .build();
+                .build();*/
 
     }
 
