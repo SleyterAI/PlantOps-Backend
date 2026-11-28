@@ -22,4 +22,6 @@ public interface ProductMapper {
     void updateEntityFromRequest(ProductRequest request, @MappingTarget Product product);
 
     ProductResponse toResponse(Product product);
+
+    Product toEntity(ProductResponse response);
 }
