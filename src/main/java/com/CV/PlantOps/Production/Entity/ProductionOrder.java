@@ -32,7 +32,7 @@ public class ProductionOrder {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
-    private User operator;
+    private User user;
 
     @Generated(event = EventType.INSERT)
     @Column(name = "order_code", nullable = false, unique = true, length = 60, insertable = false, updatable = false)
