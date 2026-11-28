@@ -56,10 +56,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/user/**").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()      // login y registro: público
                         .requestMatchers("/api/v1/products/**").permitAll() // ver productos: público
-                        .requestMatchers("/api/v1/category/**").permitAll()
+                        .requestMatchers("/api/v1/production-orders/**").permitAll()
                         .requestMatchers("/api/v1/admin/**").permitAll()
-                        .requestMatchers("/api/v1/return/**").permitAll()
-                        .requestMatchers("/api/v1/order/**").authenticated() // pedidos: requiere login
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
