@@ -1,5 +1,6 @@
 package com.CV.PlantOps.Auth.Service;
 
+import com.CV.PlantOps.Auth.Entity.CustomUserDetails;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -57,7 +58,7 @@ public class JwtService {
 
     //Token -> email
     public String generarToken(Authentication authentication) {
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
 
         String role = userDetails.getAuthorities()
                 .stream()
@@ -67,10 +68,11 @@ public class JwtService {
 
         Map<String, Object> extraClaims = new HashMap<>();
         extraClaims.put("role", role);
+        extraClaims.put("userId", userDetails.getId());
         return Jwts
                 .builder()
                 .claims(extraClaims)
-                .subject(authentication.getName())
+                .subject(userDetails.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
                 .signWith(getSignInKey())
