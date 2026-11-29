@@ -11,6 +11,7 @@ import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -26,9 +27,9 @@ public class Batch {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    /*@ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
+    private Product product;*/
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "production_order_id")
@@ -43,11 +44,12 @@ public class Batch {
     private BigDecimal initialQuantity;
 
     @Column(name = "manufacture_date")
-    private LocalDateTime manufactureDate;
+    private LocalDate manufactureDate;
 
     @Column(name = "expiration_date")
-    private LocalDateTime expirationDate;
+    private LocalDate expirationDate;
 
     @Column(name = "quality_status", length = 50)
-    private QualityStatus status;
+    @Enumerated(EnumType.STRING)
+    private QualityStatus status; //empiece en PENDIENTE: enum
 }
