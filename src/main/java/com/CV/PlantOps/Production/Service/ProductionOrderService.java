@@ -74,13 +74,53 @@ public class ProductionOrderService implements IProductionOrderService {
     }
 
     @Override
+    @Transactional
     public ProductionOrderResponse update(Long id, ProductionOrderRequest request) {
-        return null;
+        ProductionOrder productionOrder = productionOrderRepository.findById(id)
+                        .orElseThrow(() -> new EntityNotFoundException(
+                                "Orden de producción no encontrada: " + id));
+
+        ProductResponse productResponse = productService.getProductById(request.product_id());
+
+        if (!Boolean.TRUE.equals(productResponse.active())) {
+            throw new IllegalStateException("No se puede asignar un producto inactivo");
+        }
+
+        Product product = productRepository.findById(request.product_id())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Producto no encontrado: " + request.product_id()
+                ));
+
+        // Validar operador
+        userService.getUserById(request.user_id());
+
+        User operator = userRepository.findById(request.user_id())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Operador no encontrado: " + request.user_id()
+                ));
+
+        // Validar cantidades
+        validateQuantities(request.plannedQuantity(), request.producedQuantity());
+
+        // Actualizar campos
+        productionOrder.setProduct(product);
+        productionOrder.setUser(operator);
+        productionOrder.setPlannedQuantity(request.plannedQuantity());
+        productionOrder.setProducedQuantity(request.producedQuantity());
+        productionOrder.setProductionDate(request.productionDate());
+
+        ProductionOrder updatedOrder = productionOrderRepository.save(productionOrder);
+
+        return productionOrderMapper.toResponse(updatedOrder);
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
-
+        ProductionOrder productionOrder = productionOrderRepository.findById(id)
+                        .orElseThrow(() ->
+                                new EntityNotFoundException("Orden de producción no encontrada: " + id));
+        productionOrderRepository.delete(productionOrder);
     }
 
     /** Helper method*/
