@@ -1,6 +1,7 @@
 package com.CV.PlantOps.Production.Dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record ProductionOrderResponse(
@@ -10,5 +11,5 @@ public record ProductionOrderResponse(
         String orderCode,
         BigDecimal plannedQuantity,
         BigDecimal producedQuantity,
-        LocalDateTime productionDate
+        LocalDate productionDate
 ) {}

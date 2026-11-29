@@ -1,11 +1,9 @@
 package com.CV.PlantOps.Production.Dto;
 
-import com.CV.PlantOps.Products.Entity.Product;
-import com.CV.PlantOps.Users.Entity.User;
 import jakarta.validation.constraints.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public record ProductionOrderRequest(
 
