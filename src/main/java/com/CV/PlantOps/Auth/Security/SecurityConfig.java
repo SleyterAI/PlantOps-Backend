@@ -54,9 +54,11 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/user/**").permitAll()
-                        .requestMatchers("/api/v1/auth/**").permitAll()      // login y registro: público
-                        .requestMatchers("/api/v1/products/**").permitAll() // ver productos: público
+                        .requestMatchers("/api/v1/auth/**").permitAll()
+                        .requestMatchers("/api/v1/products/**").permitAll()
                         .requestMatchers("/api/v1/production-orders/**").permitAll()
+                        .requestMatchers("/api/v1/locations/**").permitAll()
+                        .requestMatchers("/api/v1/batches/**").permitAll()
                         .requestMatchers("/api/v1/admin/**").permitAll()
                         .anyRequest().authenticated()
                 )
