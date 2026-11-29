@@ -12,6 +12,7 @@ import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -47,5 +48,5 @@ public class ProductionOrder {
     private BigDecimal producedQuantity;
 
     @Column(name = "production_date")
-    private LocalDateTime productionDate;
+    private LocalDate productionDate;
 }
