@@ -38,10 +38,11 @@ public class Location {
     private BigDecimal longitude;
 
     @Column(name = "responsible", length = 120)
-    private String responsible;
+    private String responsible; //nombre encargado
 
     @Column(name = "type", length = 50)
-    private LocationType type; //HEAD - WARE
+    @Enumerated(EnumType.STRING)
+    private LocationType type; //HEADQUARTER - WAREHOUSE: enum
 
     @Column(name = "active", nullable = false)
     private Boolean active;
