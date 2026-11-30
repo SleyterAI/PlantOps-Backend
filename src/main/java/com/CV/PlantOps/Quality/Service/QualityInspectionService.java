@@ -1,0 +1,107 @@
+package com.CV.PlantOps.Quality.Service;
+
+import com.CV.PlantOps.Distribution.Entity.Batch;
+import com.CV.PlantOps.Quality.Enum.QualityStatus;
+import com.CV.PlantOps.Distribution.Repository.BatchRepository;
+import com.CV.PlantOps.Distribution.Service.BatchService;
+import com.CV.PlantOps.Quality.Dto.Request.ImageRequest;
+import com.CV.PlantOps.Quality.Dto.Request.QualityInspectionRequest;
+import com.CV.PlantOps.Quality.Dto.Response.QualityInspectionResponse;
+import com.CV.PlantOps.Quality.Entity.Image;
+import com.CV.PlantOps.Quality.Entity.QualityInspection;
+import com.CV.PlantOps.Quality.Mapper.QualityInspectionMapper;
+import com.CV.PlantOps.Quality.Repository.QualityInspectionRepository;
+import com.CV.PlantOps.Quality.Service.Interface.IQualityInspectionService;
+import com.CV.PlantOps.Users.Entity.User;
+import com.CV.PlantOps.Users.Enum.Role;
+import com.CV.PlantOps.Users.Repository.UserRepository;
+import com.CV.PlantOps.Users.Service.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class QualityInspectionService implements IQualityInspectionService {
+
+    private final QualityInspectionRepository inspectionRepository;
+    private final BatchRepository batchRepository;
+    private final UserRepository userRepository;
+
+    private final QualityInspectionMapper inspectionMapper;
+    private final BatchService batchService;
+    private final UserService userService;
+    private final ImageService imageService;
+
+    @Override
+    public QualityInspectionResponse create(QualityInspectionRequest request) {
+
+        Batch batch = batchService.getById(request.batchId());
+        User inspector = userService.getUserById(request.userId());
+
+        // validations
+        if (batch.getStatus() == QualityStatus.APROBADO){
+            throw new IllegalArgumentException("Este lote ya fue aprobado");
+        }
+
+        if (inspector.getRole() != Role.CALIDAD) {
+            throw new IllegalArgumentException("El usuario no tiene el rol");
+        }
+
+        // Image
+        Image evidence = imageService.create(new ImageRequest(request.file()));
+
+        // Inspection
+        QualityInspection inspection = QualityInspection.builder()
+                .batch(batch)
+                .inspector(inspector)
+                .inspectionDate(LocalDate.now())
+                .result(request.result())
+                .observations(request.observations())
+                .urlEvidence(evidence)
+                .build();
+        QualityInspection savedInspection = inspectionRepository.save(inspection);
+
+        batchService.updateQualityStatus(request.batchId(), request.result());
+
+        return inspectionMapper.toResponse(savedInspection);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public QualityInspectionResponse findById(Long id) {
+        QualityInspection inspection = inspectionRepository.findById(id)
+                        .orElseThrow(() -> new RuntimeException("Inspección no encontrada: " + id));
+
+        return inspectionMapper.toResponse(inspection);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<QualityInspectionResponse> findAll() {
+        return inspectionMapper.toResponseList(inspectionRepository.findAll());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<QualityInspectionResponse> findByBatchId(Long batchId) {
+        if (!batchRepository.existsById(batchId)) {
+            throw new RuntimeException("Lote no encontrado: " + batchId);
+        }
+        return inspectionMapper.toResponseList(inspectionRepository.findByBatchId(batchId)
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<QualityInspectionResponse> findByInspectorId(Long userId) {
+        if (!userRepository.existsById(userId)) {
+            throw new RuntimeException("Usuario no encontrado: " + userId);
+        }
+        return inspectionMapper.toResponseList(inspectionRepository.findByInspectorId(userId));
+    }
+}

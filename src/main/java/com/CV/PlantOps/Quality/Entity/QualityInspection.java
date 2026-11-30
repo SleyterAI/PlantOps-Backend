@@ -1,11 +1,12 @@
 package com.CV.PlantOps.Quality.Entity;
 
 import com.CV.PlantOps.Distribution.Entity.Batch;
+import com.CV.PlantOps.Quality.Enum.QualityStatus;
 import com.CV.PlantOps.Users.Entity.User;
 import lombok.*;
 import jakarta.persistence.*;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "quality_inspection")
@@ -29,14 +30,16 @@ public class QualityInspection {
     private User inspector;
 
     @Column(name = "inspection_date", nullable = false)
-    private LocalDateTime inspectionDate;
+    private LocalDate inspectionDate;
 
     @Column(name = "result", nullable = false, length = 50)
-    private String result;
+    @Enumerated(EnumType.STRING)
+    private QualityStatus result;
 
     @Column(name = "observations", length = 1000)
     private String observations;
 
-    @Column(name = "url_evidence", length = 500)
-    private String urlEvidence;
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, optional = false)
+    @JoinColumn(name = "image_id", nullable = false, unique = true)
+    private Image urlEvidence; //image
 }
