@@ -61,4 +61,11 @@ public class ProductService implements IProductService {
         productRepository.deleteById(id);
         return new MessageResponse("Product deleted correctly");
     }
+
+    public void updateStatus(Long id, Boolean newActive){
+        Product product = productRepository.findById(id)
+                .orElseThrow();
+        product.setActive(newActive);
+        productRepository.save(product);
+    }
 }
