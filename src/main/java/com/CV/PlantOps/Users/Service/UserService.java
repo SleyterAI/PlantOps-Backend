@@ -58,7 +58,7 @@ public class UserService implements IUserService {
     @Override
     public User getUserById(Long id) {
         return userRepository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + id));
     }
 
     @Override
