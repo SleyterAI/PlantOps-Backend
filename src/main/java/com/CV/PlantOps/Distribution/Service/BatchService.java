@@ -3,7 +3,7 @@ package com.CV.PlantOps.Distribution.Service;
 import com.CV.PlantOps.Distribution.Dto.Request.BatchRequest;
 import com.CV.PlantOps.Distribution.Dto.Response.BatchResponse;
 import com.CV.PlantOps.Distribution.Entity.Batch;
-import com.CV.PlantOps.Distribution.Enum.QualityStatus;
+import com.CV.PlantOps.Quality.Enum.QualityStatus;
 import com.CV.PlantOps.Distribution.Mapper.BatchMapper;
 import com.CV.PlantOps.Distribution.Repository.BatchRepository;
 import com.CV.PlantOps.Distribution.Service.Interface.IBatchService;
@@ -61,5 +61,18 @@ public class BatchService implements IBatchService {
     @Transactional(readOnly = true)
     public List<BatchResponse> findAll() {
         return batchMapper.toResponseList(batchRepository.findAll());
+    }
+
+    public Batch getById(Long id) {
+        return batchRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Lote no encontrado: " + id));
+    }
+
+    public void updateQualityStatus(Long id, QualityStatus status) {
+        Batch batch = batchRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Lote no encontrado: " + id));
+
+        batch.setStatus(status);
+        batchRepository.save(batch);
     }
 }
