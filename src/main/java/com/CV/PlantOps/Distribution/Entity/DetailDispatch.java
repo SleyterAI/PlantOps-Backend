@@ -1,6 +1,7 @@
 package com.CV.PlantOps.Distribution.Entity;
 
 import com.CV.PlantOps.Distribution.Enum.DispatchStatus;
+import com.CV.PlantOps.Quality.Entity.QualityInspection;
 import lombok.*;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Generated;
@@ -24,6 +25,10 @@ public class DetailDispatch {
     @Generated(event = EventType.INSERT)
     @Column(name = "dispatch_code", nullable = false, unique = true, length = 60, insertable = false, updatable = false)
     private String dispatchCode;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "quality_inspection_id", nullable = false)
+    private QualityInspection qualityInspection;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "origin_headquarter_id", nullable = false)

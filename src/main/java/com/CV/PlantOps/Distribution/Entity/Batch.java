@@ -1,8 +1,7 @@
 package com.CV.PlantOps.Distribution.Entity;
 
-import com.CV.PlantOps.Distribution.Enum.QualityStatus;
+import com.CV.PlantOps.Quality.Enum.QualityStatus;
 import com.CV.PlantOps.Production.Entity.ProductionOrder;
-import com.CV.PlantOps.Products.Entity.Product;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -12,7 +11,6 @@ import org.hibernate.generator.EventType;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "batchs")
