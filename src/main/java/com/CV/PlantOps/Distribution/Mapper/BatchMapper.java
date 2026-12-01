@@ -24,6 +24,7 @@ public interface BatchMapper {
     @Mapping(target = "status", ignore = true)
     Batch toEntity(BatchRequest request);
 
+    @Mapping(target = "id", source = "id")
     @Mapping(target = "batchCode", source = "batchCode")
     @Mapping(target = "productName", source = "productionOrder.product.name")
     @Mapping(target = "initialQuantity", source = "initialQuantity")

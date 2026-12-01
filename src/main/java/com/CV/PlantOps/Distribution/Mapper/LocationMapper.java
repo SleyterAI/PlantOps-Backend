@@ -24,10 +24,7 @@ public interface LocationMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "locationCode", ignore = true)
     @Mapping(target = "active", ignore = true)
-    void updateEntity(
-            LocationRequest request,
-            @MappingTarget Location location
-    );
+    void updateEntity(LocationRequest request, @MappingTarget Location location);
 
     LocationResponse toResponse(Location location);
 
