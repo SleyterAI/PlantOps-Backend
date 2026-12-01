@@ -2,6 +2,7 @@ package com.CV.PlantOps.Products.Controller;
 
 import com.CV.PlantOps.Products.Dto.ProductRequest;
 import com.CV.PlantOps.Products.Dto.ProductResponse;
+import com.CV.PlantOps.Products.Dto.StatusRequest;
 import com.CV.PlantOps.Products.Service.ProductService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
@@ -55,9 +56,9 @@ public class ProductController {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}")
-    public ResponseEntity<Void> updateStatus(@PathVariable @Positive Long id, @RequestBody Boolean newActive) {
-        productService.updateStatus(id, newActive);
+    @PatchMapping("/status")
+    public ResponseEntity<Void> updateStatus(@RequestBody StatusRequest request) {
+        productService.updateStatus(request);
         return ResponseEntity.noContent().build();
     }
 }
