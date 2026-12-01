@@ -1,6 +1,7 @@
 package com.CV.PlantOps.Quality.Service;
 
 import com.CV.PlantOps.Distribution.Entity.Batch;
+import com.CV.PlantOps.Products.Exceptions.ProductNotFoundException;
 import com.CV.PlantOps.Quality.Enum.QualityStatus;
 import com.CV.PlantOps.Distribution.Repository.BatchRepository;
 import com.CV.PlantOps.Distribution.Service.BatchService;
@@ -44,8 +45,11 @@ public class QualityInspectionService implements IQualityInspectionService {
         User inspector = userService.getUserById(request.userId());
 
         // validations
-        if (batch.getStatus() == QualityStatus.APROBADO){
-            throw new IllegalArgumentException("Este lote ya fue aprobado");
+        if (batchRepository.existsById(request.batchId())){
+            throw new IllegalArgumentException("Este lote ya tiene su inspeccion de calidad");
+        }
+        if (batch.getStatus() == QualityStatus.PENDIENTE){
+            throw new IllegalArgumentException("Este lote ya esta en PENDIENTE");
         }
 
         if (inspector.getRole() != Role.CALIDAD) {
@@ -103,5 +107,19 @@ public class QualityInspectionService implements IQualityInspectionService {
             throw new RuntimeException("Usuario no encontrado: " + userId);
         }
         return inspectionMapper.toResponseList(inspectionRepository.findByInspectorId(userId));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        QualityInspection inspection = inspectionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(
+                        "Inspection not found with id: " + id
+                ));
+
+        inspectionRepository.delete(inspection);
+    }
+
+    public void updateQualityStatus(Long id, QualityStatus status){
+
     }
 }
