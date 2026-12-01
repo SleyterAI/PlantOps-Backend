@@ -66,4 +66,10 @@ public class QualityInspectionController {
                 )
                 .body(image.data());
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        inspectionService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }
