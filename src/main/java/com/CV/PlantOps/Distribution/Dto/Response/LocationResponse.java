@@ -5,6 +5,7 @@ import com.CV.PlantOps.Distribution.Enum.LocationType;
 import java.math.BigDecimal;
 
 public record LocationResponse(
+        Long id,
         String locationCode,
         String name,
         String address,
