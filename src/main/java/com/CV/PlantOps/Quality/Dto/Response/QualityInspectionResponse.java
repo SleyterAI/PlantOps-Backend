@@ -5,6 +5,7 @@ import com.CV.PlantOps.Quality.Enum.QualityStatus;
 import java.time.LocalDate;
 
 public record QualityInspectionResponse(
+        Long id,
         String batchCode,
         String userName,
         LocalDate inspectionDate,
