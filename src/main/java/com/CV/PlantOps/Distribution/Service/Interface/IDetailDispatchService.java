@@ -7,7 +7,7 @@ import com.CV.PlantOps.Distribution.Entity.DetailDispatch;
 import java.util.List;
 
 public interface IDetailDispatchService {
-    DetailDispatchResponse create(DetailDispatchRequest request);
+    DetailDispatch create(DetailDispatchRequest request);
 
     List<DetailDispatchResponse> findAll();
 }

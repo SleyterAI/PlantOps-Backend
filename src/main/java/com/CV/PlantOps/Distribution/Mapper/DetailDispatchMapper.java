@@ -22,8 +22,9 @@ public interface DetailDispatchMapper {
     @Mapping(target = "destinationHeadquarter", ignore = true)
     @Mapping(target = "departureDate", ignore = true)
     @Mapping(target = "estimatedArrivalDate", ignore = true)
-    @Mapping(target = "receptionDate", ignore = true)
+    @Mapping(target = "driverType", ignore = true)
     @Mapping(target = "status", ignore = true)
+    @Mapping(target = "isReplacement", ignore = true)
     DetailDispatch toEntity(DetailDispatchRequest request);
 
     @Mapping(target = "dispatchCode", source = "dispatchCode")
