@@ -1,7 +1,8 @@
 package com.CV.PlantOps.Inventory.Controller;
 
-import com.CV.PlantOps.Inventory.Dto.HeadquarterInventoryRequest;
-import com.CV.PlantOps.Inventory.Dto.HeadquarterInventoryResponse;
+import com.CV.PlantOps.Inventory.Dto.Request.HeadquarterInventoryRequest;
+import com.CV.PlantOps.Inventory.Dto.Response.HeadquarterInventoryResponse;
+import com.CV.PlantOps.Inventory.Entity.HeadquarterInventory;
 import com.CV.PlantOps.Inventory.Service.HeadquarterInventoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,8 +21,8 @@ public class HeadquarterInventoryController {
 
     // REGISTRAR INVENTARIO INICIAL
     @PostMapping
-    public ResponseEntity<HeadquarterInventoryResponse> create(@Valid @RequestBody HeadquarterInventoryRequest request) {
-        HeadquarterInventoryResponse response = inventoryService.create(request);
+    public ResponseEntity<HeadquarterInventory> create(@Valid @RequestBody HeadquarterInventoryRequest request) {
+        HeadquarterInventory response = inventoryService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

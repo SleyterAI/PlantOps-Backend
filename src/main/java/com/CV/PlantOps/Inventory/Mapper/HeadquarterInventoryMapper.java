@@ -1,7 +1,7 @@
 package com.CV.PlantOps.Inventory.Mapper;
 
-import com.CV.PlantOps.Inventory.Dto.HeadquarterInventoryRequest;
-import com.CV.PlantOps.Inventory.Dto.HeadquarterInventoryResponse;
+import com.CV.PlantOps.Inventory.Dto.Request.HeadquarterInventoryRequest;
+import com.CV.PlantOps.Inventory.Dto.Response.HeadquarterInventoryResponse;
 import com.CV.PlantOps.Inventory.Entity.HeadquarterInventory;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

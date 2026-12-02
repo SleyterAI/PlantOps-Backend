@@ -2,15 +2,15 @@ package com.CV.PlantOps.Inventory.Service;
 
 import com.CV.PlantOps.Distribution.Entity.Batch;
 import com.CV.PlantOps.Distribution.Entity.Location;
-import com.CV.PlantOps.Distribution.Enum.LocationType;
 import com.CV.PlantOps.Distribution.Repository.BatchRepository;
 import com.CV.PlantOps.Distribution.Repository.LocationRepository;
-import com.CV.PlantOps.Inventory.Dto.HeadquarterInventoryRequest;
-import com.CV.PlantOps.Inventory.Dto.HeadquarterInventoryResponse;
+import com.CV.PlantOps.Inventory.Dto.Request.HeadquarterInventoryRequest;
+import com.CV.PlantOps.Inventory.Dto.Response.HeadquarterInventoryResponse;
 import com.CV.PlantOps.Inventory.Entity.HeadquarterInventory;
 import com.CV.PlantOps.Inventory.Enum.FefoStatus;
 import com.CV.PlantOps.Inventory.Mapper.HeadquarterInventoryMapper;
 import com.CV.PlantOps.Inventory.Repository.HeadquarterInventoryRepository;
+import com.CV.PlantOps.Inventory.Service.Interface.IHeadquarterInventoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,68 +32,56 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
     private final HeadquarterInventoryMapper inventoryMapper;
 
     @Override
-    public HeadquarterInventoryResponse create(HeadquarterInventoryRequest request) {
+    public HeadquarterInventory create(HeadquarterInventoryRequest request) {
 
+        Long locationId = 1L; //Por defecto to do el iventario de hd, su location se encuentra con 1L
         // 1. Buscar ubicación
-        Location location = locationRepository.findById(request.locationId())
-                .orElseThrow(() -> new RuntimeException("Ubicación no encontrada: " + request.locationId()));
+        Location location = locationRepository.findById(locationId)
+                .orElseThrow(() -> new RuntimeException("Ubicación no encontrada"));
 
-        // 2. Validar que sea un almacén
-        if (location.getType() != LocationType.WAREHOUSE) {
-            throw new IllegalArgumentException(
-                    "La ubicación debe ser de tipo WAREHOUSE"
-            );
-        }
-
-        // 3. Validar que la ubicación esté activa
-        if (!Boolean.TRUE.equals(location.getActive())) {
-            throw new IllegalArgumentException(
-                    "No se puede registrar inventario en una ubicación inactiva"
-            );
-        }
-
-        // 4. Buscar lote
+        // 2. Buscar lote
         Batch batch = batchRepository.findById(request.batchId()).
                 orElseThrow(() -> new RuntimeException("Lote no encontrado: " + request.batchId()));
 
-        // 5. Evitar inventario duplicado
-        boolean exists = inventoryRepository
-                .existsByLocation_IdAndBatch_Id(location.getId(), batch.getId());
+        // 3. Evitar inventario duplicado
+        boolean exists = inventoryRepository.existsByLocation_IdAndBatch_Id(location.getId(), batch.getId());
 
         if (exists) {
             throw new IllegalArgumentException("El lote ya tiene un registro de inventario en esta ubicación");
         }
 
-        // 6. Obtener cantidad inicial del lote
+        // 4. Obtener cantidad inicial del lote
         BigDecimal availableQuantity = batch.getInitialQuantity();
 
         if (availableQuantity == null || availableQuantity.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException(
-                    "El lote no tiene una cantidad inicial válida"
-            );
+            throw new IllegalArgumentException("El lote no tiene una cantidad inicial válida");
         }
+
+        BigDecimal plannedQuantity = batch.getProductionOrder().getPlannedQuantity();
+        BigDecimal initialQuantity = batch.getInitialQuantity();
+        BigDecimal withheldQuantity = plannedQuantity.subtract(initialQuantity);
 
         // 7. Construir inventario
         HeadquarterInventory inventory = HeadquarterInventory.builder()
                 .location(location)
                 .batch(batch)
                 .availableQuantity(availableQuantity)
-                .withheldQuantity(BigDecimal.ZERO)
+                .withheldQuantity(withheldQuantity)
                 .date(LocalDate.now())
                 .build();
 
         // 8. Persistir
-        HeadquarterInventory savedInventory = inventoryRepository.save(inventory);
+        return inventoryRepository.save(inventory);
 
         // 9. Convertir a Response
-        return inventoryMapper.toResponse(savedInventory);
+        /*inventoryMapper.toResponse(savedInventory);*/
     }
 
     @Override
     @Transactional(readOnly = true)
     public HeadquarterInventoryResponse findById(Long id) {
         HeadquarterInventory inventory = inventoryRepository.findById(id)
-                        .orElseThrow(() -> new RuntimeException("Inventario no encontrado: " + id));
+                .orElseThrow(() -> new RuntimeException("Inventario no encontrado: " + id));
         return inventoryMapper.toResponse(inventory);
     }
 
@@ -102,7 +90,7 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
     public List<HeadquarterInventoryResponse> findAll() {
         return inventoryRepository.findAll()
                 .stream()
-                .map(this::toResponse)
+                .map(this::toResponseFefo)
                 .toList();
     }
 
@@ -135,7 +123,7 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
         return FefoStatus.VIGENTE;
     }
 
-    private HeadquarterInventoryResponse toResponse(
+    private HeadquarterInventoryResponse toResponseFefo(
             HeadquarterInventory inventory) {
 
         HeadquarterInventoryResponse response =
