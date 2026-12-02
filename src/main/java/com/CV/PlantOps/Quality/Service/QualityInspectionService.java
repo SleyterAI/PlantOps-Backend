@@ -45,11 +45,11 @@ public class QualityInspectionService implements IQualityInspectionService {
         User inspector = userService.getUserById(request.userId());
 
         // validations
-        if (batchRepository.existsById(request.batchId())){
+        if (inspectionRepository.existsByBatchId(request.batchId())){
             throw new IllegalArgumentException("Este lote ya tiene su inspeccion de calidad");
         }
-        if (batch.getStatus() == QualityStatus.PENDIENTE){
-            throw new IllegalArgumentException("Este lote ya esta en PENDIENTE");
+        if (batch.getStatus() != QualityStatus.PENDIENTE){
+            throw new IllegalArgumentException("El lote ya esta en PENDIENTE");
         }
 
         if (inspector.getRole() != Role.CALIDAD) {
