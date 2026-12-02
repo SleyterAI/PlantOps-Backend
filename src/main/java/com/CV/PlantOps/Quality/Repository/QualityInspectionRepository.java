@@ -13,4 +13,5 @@ public interface QualityInspectionRepository extends JpaRepository<QualityInspec
     List<QualityInspection> findByBatchId(Long batchId);
     List<QualityInspection> findByInspectorId(Long inspectorId);
     Optional<QualityInspection> findByBatchIdAndId(Long batchId, Long inspectionId);
+    boolean existsByBatchId(Long batchId);
 }
