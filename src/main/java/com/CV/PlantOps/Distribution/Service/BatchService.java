@@ -27,7 +27,7 @@ public class BatchService implements IBatchService {
     private final BatchMapper batchMapper;
 
     @Override
-    public BatchResponse create(BatchRequest request) {
+    public Batch create(BatchRequest request) {
         ProductionOrder productionOrder = productionOrderRepository.findById(request.productionOrderId())
                         .orElseThrow(() -> new RuntimeException("Orden de producción no encontrada"));
 
@@ -44,9 +44,10 @@ public class BatchService implements IBatchService {
                 .expirationDate(expirationDate)
                 .status(QualityStatus.PENDIENTE)
                 .build();
-        Batch savedBatch = batchRepository.save(batch);
+        //Batch savedBatch =
+        return batchRepository.save(batch);
 
-        return batchMapper.toResponse(savedBatch);
+        //return batchMapper.toResponse(savedBatch);
     }
 
     @Override
