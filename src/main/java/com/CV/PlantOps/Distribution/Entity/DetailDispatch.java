@@ -1,12 +1,15 @@
 package com.CV.PlantOps.Distribution.Entity;
 
 import com.CV.PlantOps.Distribution.Enum.DispatchStatus;
+import com.CV.PlantOps.Distribution.Enum.DriverType;
+import com.CV.PlantOps.Distribution.Enum.LocationType;
 import com.CV.PlantOps.Quality.Entity.QualityInspection;
 import lombok.*;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -44,8 +47,11 @@ public class DetailDispatch {
     @Column(name = "estimated_arrival_date")
     private LocalDateTime estimatedArrivalDate;
 
+    /*
     @Column(name = "reception_date")
-    private LocalDateTime receptionDate;
+    private LocalDateTime receptionDate;*/
+    @Column(name = "driver_type", length = 10)
+    private BigDecimal driverType;
 
     @Column(name = "status", nullable = false, length = 50)
     private DispatchStatus status;
