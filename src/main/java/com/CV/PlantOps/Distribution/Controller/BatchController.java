@@ -2,6 +2,7 @@ package com.CV.PlantOps.Distribution.Controller;
 
 import com.CV.PlantOps.Distribution.Dto.Request.BatchRequest;
 import com.CV.PlantOps.Distribution.Dto.Response.BatchResponse;
+import com.CV.PlantOps.Distribution.Entity.Batch;
 import com.CV.PlantOps.Distribution.Service.BatchService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +20,8 @@ public class BatchController {
     private final BatchService batchService;
 
     @PostMapping
-    public ResponseEntity<BatchResponse> create(@Valid @RequestBody BatchRequest request) {
-        BatchResponse response = batchService.create(request);
+    public ResponseEntity<Batch> create(@Valid @RequestBody BatchRequest request) {
+        Batch response = batchService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
