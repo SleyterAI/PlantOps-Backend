@@ -12,6 +12,6 @@ public record DetailDispatchResponse(
         String origin,
         String destination,
         LocalDateTime departureDate,
-        LocalDateTime receptionDate,
+        LocalDateTime estimatedArrivalDate,
         DispatchStatus status
 ) {}
