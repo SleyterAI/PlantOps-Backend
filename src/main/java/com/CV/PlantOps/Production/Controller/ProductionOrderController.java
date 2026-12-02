@@ -1,7 +1,12 @@
 package com.CV.PlantOps.Production.Controller;
 
 import com.CV.PlantOps.Distribution.Dto.Request.BatchRequest;
+import com.CV.PlantOps.Distribution.Dto.Response.BatchResponse;
+import com.CV.PlantOps.Distribution.Entity.Batch;
 import com.CV.PlantOps.Distribution.Service.BatchService;
+import com.CV.PlantOps.Inventory.Dto.Request.HeadquarterInventoryRequest;
+import com.CV.PlantOps.Inventory.Entity.HeadquarterInventory;
+import com.CV.PlantOps.Inventory.Service.HeadquarterInventoryService;
 import com.CV.PlantOps.Production.Dto.ProductionOrderRequest;
 import com.CV.PlantOps.Production.Dto.ProductionOrderResponse;
 import com.CV.PlantOps.Production.Service.ProductionOrderService;
@@ -20,12 +25,20 @@ public class ProductionOrderController {
 
     private final ProductionOrderService productionOrderService;
     private final BatchService batchService;
+    private final HeadquarterInventoryService hdInventoryService;
 
     @PostMapping
     public ResponseEntity<ProductionOrderResponse> create(@Valid @RequestBody ProductionOrderRequest request) {
+        /** create production order */
         ProductionOrderResponse response = productionOrderService.create(request);
+
+        /** create batch */
         BatchRequest batchRequest = new BatchRequest(response.id());
-        batchService.create(batchRequest);
+        Batch batchResponse = batchService.create(batchRequest);
+
+        /** create headquarter inventory */
+        HeadquarterInventoryRequest hdRequest = new HeadquarterInventoryRequest(batchResponse.getId());
+        hdInventoryService.create(hdRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
