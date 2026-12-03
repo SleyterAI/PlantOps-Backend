@@ -10,4 +10,6 @@ public interface IDetailDispatchService {
     DetailDispatch create(DetailDispatchRequest request);
 
     List<DetailDispatchResponse> findAll();
+
+    void updateStatus(Long dispatchId);
 }
