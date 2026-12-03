@@ -10,7 +10,7 @@ import java.util.List;
 public interface HeadquarterInventoryRepository extends JpaRepository<HeadquarterInventory, Long> {
 
     List<HeadquarterInventory> findByLocation_Id(Long locationId);
-    List<HeadquarterInventory> findByBatch_Id(Long batchId);
+    HeadquarterInventory findByBatch_Id(Long batchId);
     boolean existsByLocation_IdAndBatch_Id(
             Long locationId,
             Long batchId
