@@ -33,13 +33,13 @@ public class ReplacementClaim {
     @JoinColumn(name = "dispatch_id")
     private DetailDispatch dispatch;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    /*@ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "batch_id", nullable = false)
-    private Batch batch;
+    private Batch batch;*/
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "headquarter_id", nullable = false)
-    private Location headquarter;
+    @JoinColumn(name = "warehouse_id", nullable = false)
+    private Location warehouse;
 
     @Column(name = "incident_type", nullable = false, length = 80)
     private String incidentType;
