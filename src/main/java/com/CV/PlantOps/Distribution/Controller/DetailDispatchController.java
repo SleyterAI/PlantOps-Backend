@@ -5,6 +5,7 @@ import com.CV.PlantOps.Distribution.Dto.Response.DetailDispatchResponse;
 import com.CV.PlantOps.Distribution.Entity.DetailDispatch;
 import com.CV.PlantOps.Distribution.Service.DetailDispatchService;
 import com.CV.PlantOps.Inventory.Dto.Request.InventoryMovementRequest;
+import com.CV.PlantOps.Inventory.Service.HeadquarterInventoryService;
 import com.CV.PlantOps.Inventory.Service.InventoryMovementService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,15 +23,21 @@ public class DetailDispatchController {
 
     private final DetailDispatchService detailDispatchService;
     private final InventoryMovementService inventoryMovementService;
+    private final HeadquarterInventoryService hdInventoryService;
 
     @PostMapping
     public ResponseEntity<Void> create(Authentication authentication, @Valid @RequestBody DetailDispatchRequest request) {
-        /** detail dispatch */
+        /** create detail dispatch */
         DetailDispatch response = detailDispatchService.create(request);
 
-        /** inventory movement*/
+        /** create inventory movement*/
         InventoryMovementRequest invRequest = new InventoryMovementRequest(response.getId());
         inventoryMovementService.create(authentication, invRequest);
+
+        /** update headquarter inventory */
+        Long batchId = response.getQualityInspection().getBatch().getId();
+        hdInventoryService.updateAvailableQuantity(batchId, response);
+
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
