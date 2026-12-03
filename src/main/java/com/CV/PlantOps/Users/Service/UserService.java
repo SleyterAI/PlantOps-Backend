@@ -10,6 +10,8 @@ import com.CV.PlantOps.GlobalException.DuplicateResourceException;
 import com.CV.PlantOps.Users.Entity.User;
 import com.CV.PlantOps.Users.Service.Interface.IUserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +25,7 @@ public class UserService implements IUserService {
     private final PasswordEncoder passwordEncoder;
 
     @Override
+    @CacheEvict(value = "users", allEntries = true)
     public MessageResponse createUser(UserRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new DuplicateResourceException("Email already exists");
@@ -42,6 +45,7 @@ public class UserService implements IUserService {
     }
 
     @Override
+    @Cacheable(value = "users", key = "'todos'")
     public List<UserResponse> getAllUser() {
         return userRepository.findAll()
                 .stream()
@@ -56,17 +60,20 @@ public class UserService implements IUserService {
     }
 
     @Override
+    @Cacheable(value = "users", key = "#id")
     public User getUserById(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + id));
     }
 
     @Override
+    @CacheEvict(value = "users", allEntries = true)
     public User updateUser(Long id, UserRequest request) {
         return null;
     }
 
     @Override
+    @CacheEvict(value = "users", allEntries = true)
     public MessageResponse deleteUser(Long id) {
         if (!userRepository.existsById(id)) {
             throw new RuntimeException("User doesnt exist");

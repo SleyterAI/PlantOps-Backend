@@ -14,6 +14,8 @@ import com.CV.PlantOps.Users.Entity.User;
 import com.CV.PlantOps.Users.Repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -36,6 +38,7 @@ public class InventoryMovementService implements IInventoryMovementService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "invMovements", allEntries = true)
     public InventoryMovement create(Authentication authentication, InventoryMovementRequest request) {
         // 1. User
         if (authentication == null || !(authentication.getPrincipal() instanceof CustomUserDetails userDetails)) {
@@ -69,6 +72,7 @@ public class InventoryMovementService implements IInventoryMovementService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "invMovements", key = "'todos'")
     public List<InventoryMovementResponse> findAll() {
         return inventoryMovementRepository.findAll()
                 .stream()

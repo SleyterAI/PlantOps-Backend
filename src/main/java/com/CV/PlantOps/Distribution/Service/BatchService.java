@@ -10,6 +10,8 @@ import com.CV.PlantOps.Distribution.Service.Interface.IBatchService;
 import com.CV.PlantOps.Production.Entity.ProductionOrder;
 import com.CV.PlantOps.Production.Repository.ProductionOrderRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +29,7 @@ public class BatchService implements IBatchService {
     private final BatchMapper batchMapper;
 
     @Override
+    @CacheEvict(value = "batchs", allEntries = true)
     public Batch create(BatchRequest request) {
         ProductionOrder productionOrder = productionOrderRepository.findById(request.productionOrderId())
                         .orElseThrow(() -> new RuntimeException("Orden de producción no encontrada"));
@@ -52,6 +55,7 @@ public class BatchService implements IBatchService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "batchs", key = "#id")
     public BatchResponse findById(Long id) {
         Batch batch = batchRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Lote no encontrado: " + id));
@@ -60,6 +64,7 @@ public class BatchService implements IBatchService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "batchs", key = "'todos'")
     public List<BatchResponse> findAll() {
         return batchMapper.toResponseList(batchRepository.findAll());
     }

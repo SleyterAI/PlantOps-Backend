@@ -15,6 +15,8 @@ import com.CV.PlantOps.Users.Repository.UserRepository;
 import com.CV.PlantOps.Users.Service.UserService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +38,7 @@ public class ProductionOrderService implements IProductionOrderService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "productionOrders", allEntries = true)
     public ProductionOrderResponse create(ProductionOrderRequest request) {
 
         ProductResponse productResponse = productService.getProductById(request.product_id());
@@ -59,6 +62,7 @@ public class ProductionOrderService implements IProductionOrderService {
     }
 
     @Override
+    @Cacheable(value = "productionOrders", key = "'todos'")
     public List<ProductionOrderResponse> getAll() {
         return productionOrderMapper.toResponseList(
                 productionOrderRepository.findAllByOrderByProductionDateDesc()
@@ -66,6 +70,7 @@ public class ProductionOrderService implements IProductionOrderService {
     }
 
     @Override
+    @Cacheable(value = "productionOrders", key = "#id")
     public ProductionOrderResponse getById(Long id) {
         ProductionOrder productionOrder = productionOrderRepository.findById(id)
                 .orElseThrow(()
@@ -75,6 +80,7 @@ public class ProductionOrderService implements IProductionOrderService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "productionOrders", allEntries = true)
     public ProductionOrderResponse update(Long id, ProductionOrderRequest request) {
         ProductionOrder productionOrder = productionOrderRepository.findById(id)
                         .orElseThrow(() -> new EntityNotFoundException(
@@ -116,6 +122,7 @@ public class ProductionOrderService implements IProductionOrderService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "productionOrders", allEntries = true)
     public void delete(Long id) {
         ProductionOrder productionOrder = productionOrderRepository.findById(id)
                         .orElseThrow(() ->

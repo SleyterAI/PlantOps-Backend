@@ -11,19 +11,28 @@ import com.CV.PlantOps.Distribution.Mapper.DetailDispatchMapper;
 import com.CV.PlantOps.Distribution.Repository.DetailDispatchRepository;
 import com.CV.PlantOps.Distribution.Repository.LocationRepository;
 import com.CV.PlantOps.Distribution.Service.Interface.IDetailDispatchService;
+import com.CV.PlantOps.Inventory.Entity.HeadquarterInventory;
+import com.CV.PlantOps.Inventory.Repository.HeadquarterInventoryRepository;
 import com.CV.PlantOps.Quality.Entity.QualityInspection;
 import com.CV.PlantOps.Quality.Enum.QualityStatus;
 import com.CV.PlantOps.Quality.Repository.QualityInspectionRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.time.Clock;
 import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
+@Slf4j
 public class DetailDispatchService implements IDetailDispatchService {
 
     private final DetailDispatchRepository detailDispatchRepository;
@@ -32,6 +41,7 @@ public class DetailDispatchService implements IDetailDispatchService {
     private final DetailDispatchMapper detailDispatchMapper;
 
     @Override
+    @CacheEvict(value = "detailDispatchs", allEntries = true)
     public DetailDispatch create(DetailDispatchRequest request) {
 
         // 1. Quality inspection
@@ -83,11 +93,30 @@ public class DetailDispatchService implements IDetailDispatchService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "detailDispatchs", key = "'todos'")
     public List<DetailDispatchResponse> findAll() {
         return detailDispatchRepository.findAll()
                 .stream()
                 .map(detailDispatchMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public void updateStatus(Long dispatchId) {
+        DetailDispatch dispatch = detailDispatchRepository.findById(dispatchId)
+                .orElseThrow(() -> new IllegalArgumentException("el despacho no fue encontrado: update detail service"));
+
+        if (dispatch.getStatus() != DispatchStatus.EN_TRANSITO) {
+            return;
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        if (dispatch.getEstimatedArrivalDate().isAfter(now)) {
+            return;
+        }
+
+        dispatch.setStatus(DispatchStatus.RECIBIDO);
     }
 
     private void locationValidations(Location origin, Location destination){

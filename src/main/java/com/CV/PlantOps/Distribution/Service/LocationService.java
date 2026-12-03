@@ -7,6 +7,8 @@ import com.CV.PlantOps.Distribution.Mapper.LocationMapper;
 import com.CV.PlantOps.Distribution.Repository.LocationRepository;
 import com.CV.PlantOps.Distribution.Service.Interface.ILocationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +23,7 @@ public class LocationService implements ILocationService {
     private final LocationMapper locationMapper;
 
     @Override
+    @CacheEvict(value = "locations", allEntries = true)
     public LocationResponse create(LocationRequest request) {
 
         // 1. Validar nombre duplicado
@@ -45,6 +48,7 @@ public class LocationService implements ILocationService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "locations", key = "#id")
     public LocationResponse findById(Long id) {
         Location location = findLocationOrThrow(id);
         return locationMapper.toResponse(location);
@@ -52,6 +56,7 @@ public class LocationService implements ILocationService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "locations", key = "'todos'")
     public List<LocationResponse> findAll() {
         return locationMapper.toResponseList(locationRepository.findAll());
     }
@@ -63,6 +68,7 @@ public class LocationService implements ILocationService {
     }
 
     @Override
+    @CacheEvict(value = "locations", allEntries = true)
     public LocationResponse update(Long id, LocationRequest request) {
         Location location = findLocationOrThrow(id);
 
