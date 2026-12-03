@@ -18,6 +18,8 @@ import com.CV.PlantOps.Users.Enum.Role;
 import com.CV.PlantOps.Users.Repository.UserRepository;
 import com.CV.PlantOps.Users.Service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +41,7 @@ public class QualityInspectionService implements IQualityInspectionService {
     private final ImageService imageService;
 
     @Override
+    @CacheEvict(value = "qualityInspections", allEntries = true)
     public QualityInspectionResponse create(QualityInspectionRequest request) {
 
         Batch batch = batchService.getById(request.batchId());
@@ -77,6 +80,7 @@ public class QualityInspectionService implements IQualityInspectionService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "qualityInspections", key = "#id")
     public QualityInspectionResponse findById(Long id) {
         QualityInspection inspection = inspectionRepository.findById(id)
                         .orElseThrow(() -> new RuntimeException("Inspección no encontrada: " + id));
@@ -86,12 +90,14 @@ public class QualityInspectionService implements IQualityInspectionService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "qualityInspections", key = "'todos'")
     public List<QualityInspectionResponse> findAll() {
         return inspectionMapper.toResponseList(inspectionRepository.findAll());
     }
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "qualityInspections", key = "#batchId")
     public List<QualityInspectionResponse> findByBatchId(Long batchId) {
         if (!batchRepository.existsById(batchId)) {
             throw new RuntimeException("Lote no encontrado: " + batchId);
@@ -102,6 +108,7 @@ public class QualityInspectionService implements IQualityInspectionService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "qualityInspections", key = "#inspectorId")
     public List<QualityInspectionResponse> findByInspectorId(Long userId) {
         if (!userRepository.existsById(userId)) {
             throw new RuntimeException("Usuario no encontrado: " + userId);
@@ -110,6 +117,7 @@ public class QualityInspectionService implements IQualityInspectionService {
     }
 
     @Transactional
+    @CacheEvict(value = "qualityInspections", allEntries = true)
     public void delete(Long id) {
         QualityInspection inspection = inspectionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException(

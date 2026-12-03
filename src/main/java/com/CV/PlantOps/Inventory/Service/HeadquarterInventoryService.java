@@ -1,6 +1,7 @@
 package com.CV.PlantOps.Inventory.Service;
 
 import com.CV.PlantOps.Distribution.Entity.Batch;
+import com.CV.PlantOps.Distribution.Entity.DetailDispatch;
 import com.CV.PlantOps.Distribution.Entity.Location;
 import com.CV.PlantOps.Distribution.Repository.BatchRepository;
 import com.CV.PlantOps.Distribution.Repository.LocationRepository;
@@ -12,12 +13,16 @@ import com.CV.PlantOps.Inventory.Mapper.HeadquarterInventoryMapper;
 import com.CV.PlantOps.Inventory.Repository.HeadquarterInventoryRepository;
 import com.CV.PlantOps.Inventory.Service.Interface.IHeadquarterInventoryService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -32,6 +37,7 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
     private final HeadquarterInventoryMapper inventoryMapper;
 
     @Override
+    @CacheEvict(value = "hdInventory", allEntries = true)
     public HeadquarterInventory create(HeadquarterInventoryRequest request) {
 
         Long locationId = 1L; //Por defecto to do el iventario de hd, su location se encuentra con 1L
@@ -79,6 +85,7 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "hdInventory", key = "#id")
     public HeadquarterInventoryResponse findById(Long id) {
         HeadquarterInventory inventory = inventoryRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Inventario no encontrado: " + id));
@@ -87,15 +94,34 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "hdInventory", key = "'todos'")
     public List<HeadquarterInventoryResponse> findAll() {
+
         return inventoryRepository.findAll()
                 .stream()
+                .sorted(
+                        Comparator
+                                .comparingInt(
+                                        (HeadquarterInventory inventory) ->
+                                                getFefoPriority(
+                                                        calculateFefoStatus(
+                                                                inventory.getBatch()
+                                                                        .getExpirationDate()
+                                                        )
+                                                )
+                                )
+                                .thenComparing(
+                                        inventory -> inventory.getBatch()
+                                                .getExpirationDate()
+                                )
+                )
                 .map(this::toResponseFefo)
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "hdInventory", key = "#locationId")
     public List<HeadquarterInventoryResponse> findByLocationId(Long locationId) {
         if (!locationRepository.existsById(locationId)) {
             throw new RuntimeException("Ubicación no encontrada: " + locationId);
@@ -105,33 +131,17 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
 
     @Override
     @Transactional(readOnly = true)
-    public List<HeadquarterInventoryResponse> findByBatchId(Long batchId) {
+    @Cacheable(value = "hdInventory", key = "#batchId")
+    public HeadquarterInventoryResponse findByBatchId(Long batchId) {
         if (!batchRepository.existsById(batchId)) {
             throw new RuntimeException("Lote no encontrado: " + batchId);
         }
-        return inventoryMapper.toResponseList(inventoryRepository.findByBatch_Id(batchId));
+        return inventoryMapper.toResponse(inventoryRepository.findByBatch_Id(batchId));
     }
 
-    private FefoStatus calculateFefoStatus(LocalDate expirationDate) {
-        long daysUntilExpiration = ChronoUnit.DAYS.between(LocalDate.now(), expirationDate);
-        if (daysUntilExpiration <= 0) {
-            return FefoStatus.VENCIDO;
-        }
-        if (daysUntilExpiration <= 7) {
-            return FefoStatus.PROXIMO_A_VENCER;
-        }
-        return FefoStatus.VIGENTE;
-    }
-
-    private HeadquarterInventoryResponse toResponseFefo(
-            HeadquarterInventory inventory) {
-
-        HeadquarterInventoryResponse response =
-                inventoryMapper.toResponse(inventory);
-
-        FefoStatus status = calculateFefoStatus(
-                inventory.getBatch().getExpirationDate()
-        );
+    private HeadquarterInventoryResponse toResponseFefo(HeadquarterInventory inventory) {
+        HeadquarterInventoryResponse response = inventoryMapper.toResponse(inventory);
+        FefoStatus status = calculateFefoStatus(inventory.getBatch().getExpirationDate());
 
         return new HeadquarterInventoryResponse(
                 response.id(),
@@ -143,5 +153,35 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
                 response.updateDate()
 
         );
+    }
+
+    private FefoStatus calculateFefoStatus(LocalDate expirationDate) {
+        long daysUntilExpiration = ChronoUnit.DAYS.between(LocalDate.now(), expirationDate);
+
+        if (daysUntilExpiration <= 0) {
+            return FefoStatus.VENCIDO;
+        }
+        if (daysUntilExpiration <= 7) {
+            return FefoStatus.PROXIMO_A_VENCER;
+        }
+        return FefoStatus.VIGENTE;
+    }
+
+    private int getFefoPriority(FefoStatus status) {
+        return switch (status) {
+            case PROXIMO_A_VENCER -> 1;
+            case VIGENTE -> 2;
+            case VENCIDO -> 3;
+        };
+    }
+
+    public void updateAvailableQuantity(Long batchId, DetailDispatch dispatch){
+        HeadquarterInventory headquarterInventory = inventoryRepository.findByBatch_Id(batchId);
+
+        BigDecimal hqQuantity = headquarterInventory.getAvailableQuantity();
+        BigDecimal dispatchQuantity = dispatch.getQualityInspection().getBatch().getInitialQuantity();
+
+        headquarterInventory.setAvailableQuantity(hqQuantity.subtract(dispatchQuantity));
+        inventoryRepository.save(headquarterInventory);
     }
 }
