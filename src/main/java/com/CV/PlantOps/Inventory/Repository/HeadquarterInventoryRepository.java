@@ -1,9 +1,12 @@
 package com.CV.PlantOps.Inventory.Repository;
 
+import com.CV.PlantOps.Dashboard.Dto.SiteStockResponse;
 import com.CV.PlantOps.Inventory.Entity.HeadquarterInventory;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Repository
@@ -15,4 +18,24 @@ public interface HeadquarterInventoryRepository extends JpaRepository<Headquarte
             Long locationId,
             Long batchId
     );
+
+    /** Dashboard */
+    @Query("""
+           select sum(h.availableQuantity)
+           from HeadquarterInventory h
+           join h.location l
+           where l.active = true
+           """)
+    BigDecimal sumAvailableStock();
+
+    @Query("""
+           select new com.CV.PlantOps.Dashboard.Dto.SiteStockResponse(
+                  l.id, l.name, sum(h.availableQuantity))
+           from HeadquarterInventory h
+           join h.location l
+           where l.active = true
+           group by l.id, l.name
+           order by l.name
+           """)
+    List<SiteStockResponse> findStockBySite();
 }
