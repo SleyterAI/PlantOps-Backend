@@ -13,7 +13,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "batchs")
+@Table(name = "batchs",
+        indexes = @Index(name = "idx_batch_expiration", columnList = "expiration_date"))
 @Getter
 @Setter
 @AllArgsConstructor
