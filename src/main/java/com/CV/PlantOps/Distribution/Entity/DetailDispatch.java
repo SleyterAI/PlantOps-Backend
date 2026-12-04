@@ -47,12 +47,10 @@ public class DetailDispatch {
     @Column(name = "estimated_arrival_date")
     private LocalDateTime estimatedArrivalDate;
 
-    /*
-    @Column(name = "reception_date")
-    private LocalDateTime receptionDate;*/
     @Column(name = "driver_type", length = 10)
     private BigDecimal driverType;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 50)
     private DispatchStatus status;
 
