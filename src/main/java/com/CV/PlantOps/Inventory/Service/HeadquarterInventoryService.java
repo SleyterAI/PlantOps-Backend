@@ -63,9 +63,9 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
             throw new IllegalArgumentException("El lote no tiene una cantidad inicial válida");
         }
 
-        BigDecimal plannedQuantity = batch.getProductionOrder().getPlannedQuantity();
-        BigDecimal initialQuantity = batch.getInitialQuantity();
-        BigDecimal withheldQuantity = plannedQuantity.subtract(initialQuantity);
+        /*BigDecimal plannedQuantity = batch.getProductionOrder().getPlannedQuantity();
+        BigDecimal initialQuantity = batch.getInitialQuantity();*/
+        BigDecimal withheldQuantity = BigDecimal.ZERO;
 
         // 7. Construir inventario
         HeadquarterInventory inventory = HeadquarterInventory.builder()
@@ -94,7 +94,7 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "hdInventory", key = "'todos'")
+    /*@Cacheable(value = "hdInventory", key = "'todos'")*/
     public List<HeadquarterInventoryResponse> findAll() {
 
         return inventoryRepository.findAll()
@@ -151,7 +151,6 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
                 response.withheldQuantity(),
                 status,
                 response.updateDate()
-
         );
     }
 
@@ -178,10 +177,21 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
     public void updateAvailableQuantity(Long batchId, DetailDispatch dispatch){
         HeadquarterInventory headquarterInventory = inventoryRepository.findByBatch_Id(batchId);
 
-        BigDecimal hqQuantity = headquarterInventory.getAvailableQuantity();
-        BigDecimal dispatchQuantity = dispatch.getQualityInspection().getBatch().getInitialQuantity();
+       //BigDecimal hqQuantity = headquarterInventory.getAvailableQuantity(); //430
+        //BigDecimal dispatchQuantity = dispatch.getQualityInspection().getBatch().getInitialQuantity(); //450
 
-        headquarterInventory.setAvailableQuantity(hqQuantity.subtract(dispatchQuantity));
+        headquarterInventory.setAvailableQuantity(BigDecimal.ZERO);
+        inventoryRepository.save(headquarterInventory);
+    }
+
+    @CacheEvict(value = "hdInventory", allEntries = true)
+    public void update(Long batchId, BigDecimal availableQuantity, BigDecimal withheldQuantity){
+        HeadquarterInventory headquarterInventory = inventoryRepository.findByBatch_Id(batchId);
+
+        headquarterInventory.setAvailableQuantity(availableQuantity);
+        headquarterInventory.setWithheldQuantity(withheldQuantity);
+        headquarterInventory.setDate(LocalDate.now());
+
         inventoryRepository.save(headquarterInventory);
     }
 }
