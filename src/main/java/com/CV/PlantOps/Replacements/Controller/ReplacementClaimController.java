@@ -21,38 +21,24 @@ public class ReplacementClaimController {
     private final ReplacementClaimService replacementClaimService;
 
     @PostMapping
-    public ResponseEntity<ReplacementClaimResponse> create(
-            @Valid @RequestBody ReplacementClaimRequest request) {
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(replacementClaimService.create(request));
+    public ResponseEntity<ReplacementClaimResponse> create(@Valid @RequestBody ReplacementClaimRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(replacementClaimService.create(request));
     }
 
     @GetMapping
     public ResponseEntity<List<ReplacementClaimResponse>> findAll() {
-
-        return ResponseEntity.ok(
-                replacementClaimService.findAll()
-        );
+        return ResponseEntity.ok(replacementClaimService.findAll());
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ReplacementClaimResponse> update(
-            @PathVariable Long id,
+    public ResponseEntity<ReplacementClaimResponse> update(@PathVariable Long id,
             @Valid @RequestBody ReplacementClaimUpdateRequest request) {
-
-        return ResponseEntity.ok(
-                replacementClaimService.update(id, request)
-        );
+        return ResponseEntity.ok(replacementClaimService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(
-            @PathVariable Long id) {
-
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         replacementClaimService.delete(id);
-
         return ResponseEntity.noContent().build();
     }
 }
