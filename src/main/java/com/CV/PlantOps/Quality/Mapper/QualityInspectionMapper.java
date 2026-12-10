@@ -24,6 +24,7 @@ public interface QualityInspectionMapper {
 
     @Mapping(target = "batchCode", source = "batch.batchCode")
     @Mapping(target = "userName", source = "inspector.username")
+    @Mapping(target = "withheldQuantity", source = "withheldQuantity")
     @Mapping(target = "urlEvidence", source = "urlEvidence.data")
     @Mapping(
             target = "observations",
