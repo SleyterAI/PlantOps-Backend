@@ -6,6 +6,8 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
+
 public record QualityInspectionRequest(
 
         @NotNull(message = "El lote es obligatorio")
@@ -18,6 +20,9 @@ public record QualityInspectionRequest(
 
         @NotNull(message = "El resultado de la inspección es obligatorio")
         QualityStatus result,
+
+        @NotNull(message = "Cantidad retenida ingresar")
+        BigDecimal withheldQuantity,
 
         @Size(max = 1000, message = "Las observaciones no pueden superar los 1000 caracteres")
         String observations,
