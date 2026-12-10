@@ -3,9 +3,11 @@ package com.CV.PlantOps.Quality.Entity;
 import com.CV.PlantOps.Distribution.Entity.Batch;
 import com.CV.PlantOps.Quality.Enum.QualityStatus;
 import com.CV.PlantOps.Users.Entity.User;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
@@ -35,6 +37,10 @@ public class QualityInspection {
     @Column(name = "result", nullable = false, length = 50)
     @Enumerated(EnumType.STRING)
     private QualityStatus result;
+
+    @PositiveOrZero
+    @Column(name = "withheld_quantity", nullable = false, precision = 14, scale = 3)
+    private BigDecimal withheldQuantity;
 
     @Column(name = "observations", length = 1000)
     private String observations;
