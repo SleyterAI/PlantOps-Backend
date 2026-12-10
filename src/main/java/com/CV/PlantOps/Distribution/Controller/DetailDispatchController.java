@@ -32,10 +32,10 @@ public class DetailDispatchController {
 
         /** create inventory movement*/
         InventoryMovementRequest invRequest = new InventoryMovementRequest(response.getId());
-        inventoryMovementService.create(authentication, invRequest);
+        Long batchId = response.getQualityInspection().getBatch().getId();
+        inventoryMovementService.create(authentication, invRequest, batchId);
 
         /** update headquarter inventory */
-        Long batchId = response.getQualityInspection().getBatch().getId();
         hdInventoryService.updateAvailableQuantity(batchId, response);
 
         return ResponseEntity.status(HttpStatus.CREATED).build();
