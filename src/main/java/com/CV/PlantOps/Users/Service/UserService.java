@@ -82,6 +82,7 @@ public class UserService implements IUserService {
         return new MessageResponse("User deleted correctly");
     }
 
+    @CacheEvict(value = "users", allEntries = true)
     public RolNMessageResponse updateRole(Long id, Role role) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User doesnt exist"));
