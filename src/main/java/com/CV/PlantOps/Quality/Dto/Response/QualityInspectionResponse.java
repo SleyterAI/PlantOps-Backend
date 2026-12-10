@@ -2,6 +2,7 @@ package com.CV.PlantOps.Quality.Dto.Response;
 
 import com.CV.PlantOps.Quality.Enum.QualityStatus;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record QualityInspectionResponse(
@@ -10,6 +11,7 @@ public record QualityInspectionResponse(
         String userName,
         LocalDate inspectionDate,
         QualityStatus result,
+        BigDecimal withheldQuantity,
         byte[] urlEvidence,
         String observations
 
