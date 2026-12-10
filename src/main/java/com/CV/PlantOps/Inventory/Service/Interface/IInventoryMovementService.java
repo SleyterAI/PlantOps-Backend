@@ -8,6 +8,6 @@ import org.springframework.security.core.Authentication;
 import java.util.List;
 
 public interface IInventoryMovementService {
-    InventoryMovement create(Authentication authentication, InventoryMovementRequest request);
+    InventoryMovement create(Authentication authentication, InventoryMovementRequest request, Long batchId);
     List<InventoryMovementResponse> findAll();
 }
