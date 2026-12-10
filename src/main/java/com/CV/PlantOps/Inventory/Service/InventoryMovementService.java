@@ -5,9 +5,11 @@ import com.CV.PlantOps.Distribution.Entity.DetailDispatch;
 import com.CV.PlantOps.Distribution.Repository.DetailDispatchRepository;
 import com.CV.PlantOps.Inventory.Dto.Request.InventoryMovementRequest;
 import com.CV.PlantOps.Inventory.Dto.Response.InventoryMovementResponse;
+import com.CV.PlantOps.Inventory.Entity.HeadquarterInventory;
 import com.CV.PlantOps.Inventory.Entity.InventoryMovement;
 import com.CV.PlantOps.Inventory.Enum.MovementType;
 import com.CV.PlantOps.Inventory.Mapper.InventoryMovementMapper;
+import com.CV.PlantOps.Inventory.Repository.HeadquarterInventoryRepository;
 import com.CV.PlantOps.Inventory.Repository.InventoryMovementRepository;
 import com.CV.PlantOps.Inventory.Service.Interface.IInventoryMovementService;
 import com.CV.PlantOps.Users.Entity.User;
@@ -32,6 +34,7 @@ public class InventoryMovementService implements IInventoryMovementService {
     private static final Long DEFAULT_USER_ID = 0L;
 
     private final InventoryMovementRepository inventoryMovementRepository;
+    private final HeadquarterInventoryRepository hdInventoryRepository;
     private final DetailDispatchRepository detailDispatchRepository;
     private final UserRepository userRepository;
     private final InventoryMovementMapper inventoryMovementMapper;
@@ -39,7 +42,7 @@ public class InventoryMovementService implements IInventoryMovementService {
     @Override
     @Transactional
     @CacheEvict(value = "invMovements", allEntries = true)
-    public InventoryMovement create(Authentication authentication, InventoryMovementRequest request) {
+    public InventoryMovement create(Authentication authentication, InventoryMovementRequest request, Long batchId) {
         // 1. User
         if (authentication == null || !(authentication.getPrincipal() instanceof CustomUserDetails userDetails)) {
             throw new AccessDeniedException("Usuario no autenticado");
@@ -54,7 +57,8 @@ public class InventoryMovementService implements IInventoryMovementService {
                 .orElseThrow(() -> new EntityNotFoundException("No existe DetailDispatch con ID: " + request.detailDispatchId()));
 
         // 3. Build inventory movement
-        BigDecimal quantity = detailDispatch.getQualityInspection().getBatch().getInitialQuantity();
+        HeadquarterInventory headquarterInventory = hdInventoryRepository.findByBatch_Id(batchId);
+        BigDecimal quantity = headquarterInventory.getAvailableQuantity();
 
         InventoryMovement movement = InventoryMovement.builder()
                 .user(user)
