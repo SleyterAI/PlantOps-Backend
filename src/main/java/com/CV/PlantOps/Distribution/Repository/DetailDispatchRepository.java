@@ -28,4 +28,9 @@ public interface DetailDispatchRepository extends JpaRepository<DetailDispatch, 
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<DetailDispatch> findById(Long id);
+
+    /** Dashboard */
+    long countByStatus(DispatchStatus status);
+
+    List<DetailDispatch> findTop10ByStatusOrderByIdDesc(DispatchStatus status);
 }
