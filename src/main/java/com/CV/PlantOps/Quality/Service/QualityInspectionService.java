@@ -1,5 +1,6 @@
 package com.CV.PlantOps.Quality.Service;
 
+import com.CV.PlantOps.Dashboard.Service.AuditService;
 import com.CV.PlantOps.Distribution.Entity.Batch;
 import com.CV.PlantOps.Products.Exceptions.ProductNotFoundException;
 import com.CV.PlantOps.Quality.Enum.QualityStatus;
@@ -40,9 +41,11 @@ public class QualityInspectionService implements IQualityInspectionService {
     private final UserService userService;
     private final ImageService imageService;
 
+    private final AuditService auditService;
+
     @Override
     @CacheEvict(value = "qualityInspections", allEntries = true)
-    public QualityInspectionResponse create(QualityInspectionRequest request) {
+    public QualityInspection create(QualityInspectionRequest request) {
 
         Batch batch = batchService.getById(request.batchId());
         User inspector = userService.getUserById(request.userId());
@@ -68,14 +71,18 @@ public class QualityInspectionService implements IQualityInspectionService {
                 .inspector(inspector)
                 .inspectionDate(LocalDate.now())
                 .result(request.result())
+                .withheldQuantity(request.withheldQuantity())
                 .observations(request.observations())
                 .urlEvidence(evidence)
                 .build();
-        QualityInspection savedInspection = inspectionRepository.save(inspection);
+
 
         batchService.updateQualityStatus(request.batchId(), request.result());
 
-        return inspectionMapper.toResponse(savedInspection);
+        auditService.record("APPROVE", "Batch", batch.getId(), "sleyter prueba", "Lote aprobado por calidad");
+
+        //return inspectionMapper.toResponse(savedInspection);
+        return inspectionRepository.save(inspection);
     }
 
     @Override
