@@ -64,6 +64,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/detail-dispatch/**").permitAll()
                         .requestMatchers("/api/v1/inventory-movements/**").permitAll()
                         .requestMatchers("/api/v1/replacement-claims/**").permitAll()
+                        .requestMatchers("/api/v1/dashboard**").permitAll()
                         .requestMatchers("/api/v1/admin/**").permitAll()
                         .anyRequest().authenticated()
                 )
