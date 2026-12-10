@@ -34,28 +34,17 @@ public class ReplacementClaimService implements IReplacementClaimService {
     @Override
     @Transactional
     public ReplacementClaimResponse create(ReplacementClaimRequest request) {
-
         // 1. Buscar despacho
-        DetailDispatch dispatch = detailDispatchRepository
-                .findById(request.detailDispatchId())
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "No existe DetailDispatch con ID: "
-                                + request.detailDispatchId()
-                ));
+        DetailDispatch dispatch = detailDispatchRepository.findById(request.detailDispatchId())
+                .orElseThrow(() -> new EntityNotFoundException("No existe DetailDispatch con ID: " + request.detailDispatchId()));
 
         // 2. Buscar ubicación
-        Location location = locationRepository
-                .findById(request.locationId())
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "No existe Location con ID: "
-                                + request.locationId()
-                ));
+        Location location = locationRepository.findById(request.locationId())
+                .orElseThrow(() -> new EntityNotFoundException("No existe Location con ID: " + request.locationId()));
 
         // 3. Validar tipo de ubicación
         if (location.getType() != LocationType.WAREHOUSE) {
-            throw new IllegalArgumentException(
-                    "La ubicación debe ser de tipo WAREHOUSE"
-            );
+            throw new IllegalArgumentException("La ubicación debe ser de tipo WAREHOUSE");
         }
 
         // 4. Construir reclamo
@@ -70,16 +59,13 @@ public class ReplacementClaimService implements IReplacementClaimService {
                 .build();
 
         // 5. Guardar y mapear respuesta
-        ReplacementClaim savedClaim =
-                replacementClaimRepository.save(claim);
-
+        ReplacementClaim savedClaim = replacementClaimRepository.save(claim);
         return replacementClaimMapper.toResponse(savedClaim);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ReplacementClaimResponse> findAll() {
-
         return replacementClaimRepository.findAll()
                 .stream()
                 .map(replacementClaimMapper::toResponse)
@@ -89,33 +75,23 @@ public class ReplacementClaimService implements IReplacementClaimService {
     @Override
     @Transactional
     public ReplacementClaimResponse update(Long id, ReplacementClaimUpdateRequest request) {
-
-        ReplacementClaim claim = replacementClaimRepository
-                .findById(id)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "No existe ReplacementClaim con ID: " + id
-                ));
+        ReplacementClaim claim = replacementClaimRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No existe ReplacementClaim con ID: " + id));
 
         claim.setIncidentType(request.incidentType());
         claim.setAffectedQuantity(request.affectedQuantity());
         claim.setStatus(request.status());
         claim.setAuthorizedBy(request.authorizedBy());
 
-        ReplacementClaim updatedClaim =
-                replacementClaimRepository.save(claim);
-
+        ReplacementClaim updatedClaim = replacementClaimRepository.save(claim);
         return replacementClaimMapper.toResponse(updatedClaim);
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
-        ReplacementClaim claim = replacementClaimRepository
-                .findById(id)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "No existe ReplacementClaim con ID: " + id
-                ));
-
+        ReplacementClaim claim = replacementClaimRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No existe ReplacementClaim con ID: " + id));
         replacementClaimRepository.delete(claim);
     }
 }
