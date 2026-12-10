@@ -103,6 +103,7 @@ public class DetailDispatchService implements IDetailDispatchService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "detailDispatchs", allEntries = true)
     public void updateStatus(Long dispatchId) {
         DetailDispatch dispatch = detailDispatchRepository.findById(dispatchId)
                 .orElseThrow(() -> new IllegalArgumentException("el despacho no fue encontrado: update detail service"));
