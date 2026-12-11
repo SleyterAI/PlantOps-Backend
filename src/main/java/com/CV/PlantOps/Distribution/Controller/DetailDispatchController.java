@@ -1,12 +1,15 @@
 package com.CV.PlantOps.Distribution.Controller;
 
 import com.CV.PlantOps.Distribution.Dto.Request.DetailDispatchRequest;
+import com.CV.PlantOps.Distribution.Dto.Request.RepositionRequest;
 import com.CV.PlantOps.Distribution.Dto.Response.DetailDispatchResponse;
 import com.CV.PlantOps.Distribution.Entity.DetailDispatch;
 import com.CV.PlantOps.Distribution.Service.DetailDispatchService;
 import com.CV.PlantOps.Inventory.Dto.Request.InventoryMovementRequest;
 import com.CV.PlantOps.Inventory.Service.HeadquarterInventoryService;
 import com.CV.PlantOps.Inventory.Service.InventoryMovementService;
+import com.CV.PlantOps.Replacements.Enum.Status;
+import com.CV.PlantOps.Replacements.Service.ReplacementClaimService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,11 +27,12 @@ public class DetailDispatchController {
     private final DetailDispatchService detailDispatchService;
     private final InventoryMovementService inventoryMovementService;
     private final HeadquarterInventoryService hdInventoryService;
+    private final ReplacementClaimService replacementClaimService;
 
-    @PostMapping
-    public ResponseEntity<Void> create(Authentication authentication, @Valid @RequestBody DetailDispatchRequest request) {
+    @PostMapping("/dispatch")
+    public ResponseEntity<Void> createDispatch(Authentication authentication, @Valid @RequestBody DetailDispatchRequest request) {
         /** create detail dispatch */
-        DetailDispatch response = detailDispatchService.create(request);
+        DetailDispatch response = detailDispatchService.createDispatch(request);
 
         /** create inventory movement*/
         InventoryMovementRequest invRequest = new InventoryMovementRequest(response.getId());
@@ -37,6 +41,25 @@ public class DetailDispatchController {
 
         /** update headquarter inventory */
         hdInventoryService.updateAvailableQuantity(batchId, response);
+
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PostMapping("/reposition")
+    public ResponseEntity<Void> createReposition(Authentication authentication, @Valid @RequestBody RepositionRequest request) {
+        /** create detail dispatch */
+        DetailDispatch response = detailDispatchService.createReposition(request);
+
+        /** create inventory movement*/
+        InventoryMovementRequest invRequest = new InventoryMovementRequest(response.getId());
+        Long batchId = response.getQualityInspection().getBatch().getId();
+        inventoryMovementService.create(authentication, invRequest, batchId);
+
+        /** update headquarter inventory */
+        hdInventoryService.updateAvailableQuantity(batchId, response);
+
+        /** update replacement status */
+        replacementClaimService.updateReplacementStatus(request.detailDispatchId(), Status.SOLUCIONADO);
 
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
