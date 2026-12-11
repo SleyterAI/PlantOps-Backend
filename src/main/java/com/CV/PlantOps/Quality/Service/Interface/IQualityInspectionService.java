@@ -9,7 +9,7 @@ import java.util.List;
 public interface IQualityInspectionService {
 
     QualityInspection create(QualityInspectionRequest request);
-    QualityInspectionResponse findById(Long id);
+    QualityInspection findById(Long id);
     List<QualityInspectionResponse> findAll();
     List<QualityInspectionResponse> findByBatchId(Long batchId);
     List<QualityInspectionResponse> findByInspectorId(Long userId);

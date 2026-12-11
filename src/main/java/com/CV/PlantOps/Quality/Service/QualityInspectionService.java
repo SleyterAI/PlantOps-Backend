@@ -58,7 +58,8 @@ public class QualityInspectionService implements IQualityInspectionService {
             throw new IllegalArgumentException("El lote ya esta en PENDIENTE");
         }
 
-        if (inspector.getRole() != Role.CALIDAD) {
+        if (inspector.getRole() != Role.CALIDAD &&
+                inspector.getRole() != Role.ADMIN) {
             throw new IllegalArgumentException("El usuario no tiene el rol");
         }
 
@@ -88,11 +89,11 @@ public class QualityInspectionService implements IQualityInspectionService {
     @Override
     @Transactional(readOnly = true)
     @Cacheable(value = "qualityInspections", key = "#id")
-    public QualityInspectionResponse findById(Long id) {
-        QualityInspection inspection = inspectionRepository.findById(id)
+    public QualityInspection findById(Long id) {
+        return inspectionRepository.findById(id)
                         .orElseThrow(() -> new RuntimeException("Inspección no encontrada: " + id));
 
-        return inspectionMapper.toResponse(inspection);
+        //return inspectionMapper.toResponse(inspection);
     }
 
     @Override
