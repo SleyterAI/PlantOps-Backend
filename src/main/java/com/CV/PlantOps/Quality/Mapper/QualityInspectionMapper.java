@@ -26,6 +26,7 @@ public interface QualityInspectionMapper {
     @Mapping(target = "userName", source = "inspector.username")
     @Mapping(target = "withheldQuantity", source = "withheldQuantity")
     @Mapping(target = "urlEvidence", source = "urlEvidence.data")
+    @Mapping(target = "product_name", source = "batch.productionOrder.product.name")
     @Mapping(
             target = "observations",
             expression = "java(inspection.getObservations() != null && !inspection.getObservations().isBlank() ? inspection.getObservations() : \"No se encontraron observaciones\")"
