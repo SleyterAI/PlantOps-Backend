@@ -49,9 +49,9 @@ public class LocationService implements ILocationService {
     @Override
     @Transactional(readOnly = true)
     @Cacheable(value = "locations", key = "#id")
-    public LocationResponse findById(Long id) {
-        Location location = findLocationOrThrow(id);
-        return locationMapper.toResponse(location);
+    public Location findById(Long id) {
+        return findLocationOrThrow(id);
+        //return locationMapper.toResponse(location);
     }
 
     @Override
