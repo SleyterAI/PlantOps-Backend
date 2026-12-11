@@ -13,6 +13,6 @@ public record QualityInspectionResponse(
         QualityStatus result,
         BigDecimal withheldQuantity,
         byte[] urlEvidence,
-        String observations
-
+        String observations,
+        String product_name
 ) {}
