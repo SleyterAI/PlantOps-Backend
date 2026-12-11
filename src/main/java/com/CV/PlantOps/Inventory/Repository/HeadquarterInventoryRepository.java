@@ -2,12 +2,15 @@ package com.CV.PlantOps.Inventory.Repository;
 
 import com.CV.PlantOps.Dashboard.Dto.SiteStockResponse;
 import com.CV.PlantOps.Inventory.Entity.HeadquarterInventory;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface HeadquarterInventoryRepository extends JpaRepository<HeadquarterInventory, Long> {
@@ -38,4 +41,7 @@ public interface HeadquarterInventoryRepository extends JpaRepository<Headquarte
            order by l.name
            """)
     List<SiteStockResponse> findStockBySite();
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<HeadquarterInventory> findByLocationIdAndBatchId(Long locationId, Long batchId);
 }
