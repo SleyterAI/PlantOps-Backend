@@ -45,6 +45,16 @@ public class QualityInspectionController {
         return ResponseEntity.ok(inspectionService.findAll());
     }
 
+    @GetMapping("/no-dispatch")
+    public ResponseEntity<List<QualityInspectionResponse>> findAllWithoutDispatch() {
+        return ResponseEntity.ok(inspectionService.findAllWithoutDispatch());
+    }
+
+    @GetMapping("/dispatch")
+    public ResponseEntity<List<QualityInspectionResponse>> findAllWithDispatch() {
+        return ResponseEntity.ok(inspectionService.findAllWithDispatch());
+    }
+
     // BUSCAR INSPECCIÓN POR ID
     @GetMapping("/{id}")
     public ResponseEntity<QualityInspectionResponse> findById(@PathVariable Long id) {

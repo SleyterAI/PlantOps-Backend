@@ -102,6 +102,16 @@ public class QualityInspectionService implements IQualityInspectionService {
         return inspectionMapper.toResponseList(inspectionRepository.findAll());
     }
 
+    @Transactional(readOnly = true)
+    public List<QualityInspectionResponse> findAllWithoutDispatch() {
+        return inspectionMapper.toResponseList(inspectionRepository.findAllWithoutDispatch());
+    }
+
+    @Transactional(readOnly = true)
+    public List<QualityInspectionResponse> findAllWithDispatch() {
+        return inspectionMapper.toResponseList(inspectionRepository.findAllWithDispatch());
+    }
+
     @Override
     @Transactional(readOnly = true)
     @Cacheable(value = "qualityInspections", key = "#batchId")
