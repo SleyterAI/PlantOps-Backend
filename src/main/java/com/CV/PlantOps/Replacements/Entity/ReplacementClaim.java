@@ -3,6 +3,7 @@ package com.CV.PlantOps.Replacements.Entity;
 import com.CV.PlantOps.Distribution.Entity.Batch;
 import com.CV.PlantOps.Distribution.Entity.DetailDispatch;
 import com.CV.PlantOps.Distribution.Entity.Location;
+import com.CV.PlantOps.Replacements.Enum.Status;
 import jakarta.validation.constraints.Positive;
 import lombok.*;
 import jakarta.persistence.*;
@@ -48,8 +49,9 @@ public class ReplacementClaim {
     @Column(name = "affected_quantity", nullable = false, precision = 14, scale = 3)
     private BigDecimal affectedQuantity;
 
-    @Column(name = "status", nullable = false, length = 50)
-    private String status;
+    @Column(name = "status", nullable = false, length = 30)
+    @Enumerated(EnumType.STRING)
+    private Status status;
 
     @Column(name = "authorized_by", length = 120)
     private String authorizedBy;
