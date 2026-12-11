@@ -2,6 +2,7 @@ package com.CV.PlantOps.Distribution.Controller;
 
 import com.CV.PlantOps.Distribution.Dto.Request.LocationRequest;
 import com.CV.PlantOps.Distribution.Dto.Response.LocationResponse;
+import com.CV.PlantOps.Distribution.Entity.Location;
 import com.CV.PlantOps.Distribution.Service.LocationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +25,7 @@ public class LocationController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<LocationResponse> findById(@PathVariable Long id) {
+    public ResponseEntity<Location> findById(@PathVariable Long id) {
         return ResponseEntity.ok(locationService.findById(id));
     }
 
