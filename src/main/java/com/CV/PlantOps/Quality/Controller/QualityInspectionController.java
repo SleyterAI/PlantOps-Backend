@@ -57,7 +57,7 @@ public class QualityInspectionController {
 
     // BUSCAR INSPECCIÓN POR ID
     @GetMapping("/{id}")
-    public ResponseEntity<QualityInspectionResponse> findById(@PathVariable Long id) {
+    public ResponseEntity<QualityInspection> findById(@PathVariable Long id) {
         return ResponseEntity.ok(inspectionService.findById(id));
     }
 
