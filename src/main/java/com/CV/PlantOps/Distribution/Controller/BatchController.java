@@ -34,4 +34,9 @@ public class BatchController {
     public ResponseEntity<List<BatchResponse>> findAll() {
         return ResponseEntity.ok(batchService.findAll());
     }
+
+    @GetMapping("/no-quality")
+    public ResponseEntity<List<BatchResponse>> findAllWithoutQualityInspection() {
+        return ResponseEntity.ok(batchService.findAllWithoutQualityInspection());
+    }
 }

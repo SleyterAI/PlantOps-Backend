@@ -28,7 +28,7 @@ public interface BatchRepository extends JpaRepository<Batch, Long> {
 
     List<Batch> findTop10ByStatusOrderByIdDesc(QualityStatus status);
 
-    // Semáforo: fetch join para evitar N+1 al resolver producto
+    /** Semáforo: fetch join para evitar N+1 al resolver producto */
     @Query("""
            select b from Batch b
            left join fetch b.productionOrder po
@@ -37,4 +37,15 @@ public interface BatchRepository extends JpaRepository<Batch, Long> {
            order by b.expirationDate asc
            """)
     List<Batch> findForTrafficLight(Pageable pageable);
+
+    @Query("""
+        SELECT b
+        FROM Batch b
+        WHERE NOT EXISTS (
+            SELECT qi.id
+            FROM QualityInspection qi
+            WHERE qi.batch = b
+        )
+    """)
+    List<Batch> findAllWithoutQualityInspection();
 }

@@ -69,6 +69,11 @@ public class BatchService implements IBatchService {
         return batchMapper.toResponseList(batchRepository.findAll());
     }
 
+    @Transactional(readOnly = true)
+    public List<BatchResponse> findAllWithoutQualityInspection(){
+        return batchMapper.toResponseList((batchRepository.findAllWithoutQualityInspection()));
+    }
+
     public Batch getById(Long id) {
         return batchRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Lote no encontrado: " + id));
