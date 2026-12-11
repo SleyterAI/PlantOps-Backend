@@ -1,7 +1,9 @@
 package com.CV.PlantOps.Distribution.Service;
 
 import com.CV.PlantOps.Distribution.Dto.Request.DetailDispatchRequest;
+import com.CV.PlantOps.Distribution.Dto.Request.RepositionRequest;
 import com.CV.PlantOps.Distribution.Dto.Response.DetailDispatchResponse;
+import com.CV.PlantOps.Distribution.Entity.Batch;
 import com.CV.PlantOps.Distribution.Entity.DetailDispatch;
 import com.CV.PlantOps.Distribution.Entity.Location;
 import com.CV.PlantOps.Distribution.Enum.DispatchStatus;
@@ -11,11 +13,17 @@ import com.CV.PlantOps.Distribution.Mapper.DetailDispatchMapper;
 import com.CV.PlantOps.Distribution.Repository.DetailDispatchRepository;
 import com.CV.PlantOps.Distribution.Repository.LocationRepository;
 import com.CV.PlantOps.Distribution.Service.Interface.IDetailDispatchService;
+import com.CV.PlantOps.GlobalException.InsufficientStockException;
 import com.CV.PlantOps.Inventory.Entity.HeadquarterInventory;
 import com.CV.PlantOps.Inventory.Repository.HeadquarterInventoryRepository;
+import com.CV.PlantOps.Products.Entity.Product;
 import com.CV.PlantOps.Quality.Entity.QualityInspection;
 import com.CV.PlantOps.Quality.Enum.QualityStatus;
 import com.CV.PlantOps.Quality.Repository.QualityInspectionRepository;
+import com.CV.PlantOps.Quality.Service.QualityInspectionService;
+import com.CV.PlantOps.Replacements.Entity.ReplacementClaim;
+import com.CV.PlantOps.Replacements.Repository.ReplacementClaimRepository;
+import com.CV.PlantOps.Replacements.Service.ReplacementClaimService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -27,8 +35,12 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.List;
+
 import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
+import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -38,57 +50,70 @@ public class DetailDispatchService implements IDetailDispatchService {
     private final DetailDispatchRepository detailDispatchRepository;
     private final QualityInspectionRepository qualityInspectionRepository;
     private final LocationRepository locationRepository;
+    private final ReplacementClaimRepository replacementRepository;
+    private final HeadquarterInventoryRepository hqRepository;
     private final DetailDispatchMapper detailDispatchMapper;
+
+    private final QualityInspectionService qualityService;
+    private final LocationService locationService;
+    private final ReplacementClaimService replacementService;
 
     @Override
     @CacheEvict(value = "detailDispatchs", allEntries = true)
-    public DetailDispatch create(DetailDispatchRequest request) {
-
+    @Transactional
+    public DetailDispatch createDispatch(DetailDispatchRequest request) {
         // 1. Quality inspection
-        QualityInspection qualityInspection = qualityInspectionRepository.findById(request.qualityInspectionId())
-                        .orElseThrow(() -> new RuntimeException("No se encontró la inspección de calidad con ID: " + request.qualityInspectionId()));
-
-        if (qualityInspection.getResult() != QualityStatus.APROBADO){
+        QualityInspection qualityInspection = qualityService.findById(request.qualityInspectionId());
+        if (qualityInspection.getResult() != QualityStatus.APROBADO) {
             throw new IllegalArgumentException("Inspeccion de calidad no aprobada");
         }
 
-        // 2. Origin location
+        // 2. Location
         Long locationOriginId = 1L;
-        Location origin = locationRepository.findById(locationOriginId)
-                .orElseThrow(() -> new RuntimeException("No se encontró la sede de origen con ID: " + locationOriginId));
-
-        // 3. Destination location
-        Location destination = locationRepository.findById(request.destinationHqId())
-                .orElseThrow(() -> new RuntimeException("No se encontró la sede de destino con ID: " + request.destinationHqId()));
+        Location origin = locationService.findById(locationOriginId);
+        Location destination = locationService.findById(request.destinationHqId());
 
         // 4. validations
         locationValidations(origin, destination);
+        validateAvailableStock(origin, qualityInspection.getBatch());
 
         /** Dates */
         LocalDateTime departureDate = LocalDateTime.now();
-        LocalDateTime estimatedArrivalDate = request.estimatedArrivalDate();
-        if (!estimatedArrivalDate.isAfter(departureDate)) {
-            throw new IllegalArgumentException("La fecha estimada de llegada debe ser posterior a la fecha de salida");
+        LocalDateTime estimatedArrivalDate = validateArrivalDate(request.estimatedArrivalDate(), departureDate);
+
+        return detailDispatchRepository.save(buildEntityDispatch(
+                qualityInspection, origin, destination, departureDate, estimatedArrivalDate, false));
+    }
+
+    @Override
+    @CacheEvict(value = "detailDispatchs", allEntries = true)
+    @Transactional
+    public DetailDispatch createReposition(RepositionRequest request) {
+        // 1. Quality inspection
+        QualityInspection qualityInspection = qualityService.findById(request.qualityInspectionId());
+        if (qualityInspection.getResult() != QualityStatus.APROBADO) {
+            throw new IllegalArgumentException("Inspeccion de calidad no aprobada");
         }
 
-        // Build detailDispatch
-        DetailDispatch detailDispatch = DetailDispatch.builder()
-                .qualityInspection(qualityInspection)
-                .originHeadquarter(origin)
-                .destinationHeadquarter(destination)
-                .departureDate(departureDate)
-                .estimatedArrivalDate(estimatedArrivalDate)
-                .driverType(DriverType.MEDIA.getRate())
-                .status(DispatchStatus.EN_TRANSITO)
-                .isReplacement(false)
-                .build();
+        // 2. Location
+        Long locationOriginId = 1L;
+        Location origin = locationService.findById(locationOriginId);
+        Location destination = locationService.findById(request.destinationHqId());
 
-        // Save
-        //DetailDispatch saved =
-                return detailDispatchRepository.save(detailDispatch);
+        // 3. validations
+        locationValidations(origin, destination);
+        validateAvailableStock(origin, qualityInspection.getBatch());
 
-        // Response
-        /*return detailDispatchMapper.toResponse(saved);*/
+        // 4. Reposition
+        ReplacementClaim claim = replacementService.findByDispatchId(request.detailDispatchId());
+        validateReplacementProduct(claim, qualityInspection);
+
+        /** Dates */
+        LocalDateTime departureDate = LocalDateTime.now();
+        LocalDateTime estimatedArrivalDate = validateArrivalDate(request.estimatedArrivalDate(), departureDate);
+
+        return detailDispatchRepository.save(buildEntityDispatch(
+                qualityInspection, origin, destination, departureDate, estimatedArrivalDate, true));
     }
 
     @Override
@@ -120,7 +145,16 @@ public class DetailDispatchService implements IDetailDispatchService {
         dispatch.setStatus(DispatchStatus.RECIBIDO);
     }
 
-    private void locationValidations(Location origin, Location destination){
+    @Transactional
+    public void updateIsReplacement(Long dispatchId){
+        DetailDispatch dispatch = detailDispatchRepository.findById(dispatchId)
+                .orElseThrow(() -> new IllegalArgumentException("el despacho no fue encontrado: update replacement service"));
+
+        dispatch.setIsReplacement(false);
+        detailDispatchRepository.save(dispatch);
+    }
+
+    private void locationValidations(Location origin, Location destination) {
         if (origin.getType() == destination.getType()) {
             throw new IllegalArgumentException("El origen y el destino deben ser de distintos (WAREHOUSE - HEADQUARTER)");
         }
@@ -136,5 +170,77 @@ public class DetailDispatchService implements IDetailDispatchService {
         if (!Boolean.TRUE.equals(destination.getActive())) {
             throw new IllegalArgumentException("La sede de destino se encuentra inactiva");
         }
+    }
+
+    /**
+     * Verifica que la sede de origen tenga stock disponible del lote.
+     */
+    private HeadquarterInventory validateAvailableStock(Location origin, Batch batch) {
+        HeadquarterInventory inventory = hqRepository
+                .findByLocationIdAndBatchId(origin.getId(), batch.getId())
+                .orElseThrow(() -> new InsufficientStockException(
+                        "No existe inventario del lote " + batch.getBatchCode()
+                                + " en la sede de origen " + origin.getName()));
+
+        BigDecimal available = inventory.getAvailableQuantity();
+        if (available == null || available.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InsufficientStockException(
+                    "No hay stock disponible del lote ," + batch.getBatchCode() + " " + batch.getProductionOrder().getProduct().getName()
+                            + ", en la sede de origen " + origin.getName()
+                            + ". Cantidad disponible: " + (available == null ? 0 : available));
+        }
+
+        return inventory;
+    }
+
+    /**
+     * Verifica que el lote de la reposición pertenezca al mismo producto
+     * que el lote del despacho original del reclamo.
+     */
+    private void validateReplacementProduct(ReplacementClaim claim, QualityInspection newInspection) {
+        Product originalProduct = claim.getDispatch()
+                .getQualityInspection()
+                .getBatch()
+                .getProductionOrder()
+                .getProduct();
+
+        Product replacementProduct = newInspection.getBatch()
+                .getProductionOrder()
+                .getProduct();
+
+        if (!Objects.equals(originalProduct.getId(), replacementProduct.getId())) {
+            throw new IllegalArgumentException(
+                    "La reposición debe ser del mismo producto. Original: "
+                            + originalProduct.getName()
+                            + ", reposición: " + replacementProduct.getName());
+        }
+    }
+
+    private DetailDispatch buildEntityDispatch(QualityInspection inspection, Location origin, Location destination,
+                                         LocalDateTime departure, LocalDateTime estimatedArrival,
+                                         boolean isReplacement) {
+        return DetailDispatch.builder()
+                .qualityInspection(inspection)
+                .originHeadquarter(origin)
+                .destinationHeadquarter(destination)
+                .departureDate(departure)
+                .estimatedArrivalDate(estimatedArrival)
+                .driverType(DriverType.MEDIA.getRate())
+                .status(DispatchStatus.EN_TRANSITO)
+                .isReplacement(isReplacement)
+                .build();
+    }
+
+    private LocalDateTime validateArrivalDate(LocalDateTime estimatedArrival, LocalDateTime departure) {
+        if (estimatedArrival == null) {
+            throw new IllegalArgumentException("La fecha estimada de llegada es obligatoria");
+        }
+
+        if (!estimatedArrival.isAfter(departure)) {
+            throw new IllegalArgumentException(
+                    "La fecha estimada de llegada debe ser posterior a la fecha de salida");
+        }
+
+        return estimatedArrival;
     }
 }
