@@ -9,6 +9,7 @@ import com.CV.PlantOps.Replacements.Dto.ReplacementClaimRequest;
 import com.CV.PlantOps.Replacements.Dto.ReplacementClaimResponse;
 import com.CV.PlantOps.Replacements.Dto.ReplacementClaimUpdateRequest;
 import com.CV.PlantOps.Replacements.Entity.ReplacementClaim;
+import com.CV.PlantOps.Replacements.Enum.Status;
 import com.CV.PlantOps.Replacements.Mapper.ReplacementClaimMapper;
 import com.CV.PlantOps.Replacements.Repository.ReplacementClaimRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -19,12 +20,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class ReplacementClaimService implements IReplacementClaimService {
-
-    private static final String DEFAULT_STATUS = "RECLAMO";
 
     private final ReplacementClaimRepository replacementClaimRepository;
     private final DetailDispatchRepository detailDispatchRepository;
@@ -53,7 +53,7 @@ public class ReplacementClaimService implements IReplacementClaimService {
                 .warehouse(location)
                 .incidentType(request.incidentType())
                 .affectedQuantity(request.affectedQuantity())
-                .status(DEFAULT_STATUS)
+                .status(Status.RECLAMO)
                 .authorizedBy(request.authorizedBy())
                 .authorizationDate(LocalDateTime.now())
                 .build();
@@ -72,6 +72,18 @@ public class ReplacementClaimService implements IReplacementClaimService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public ReplacementClaim findById(Long id) {
+        return replacementClaimRepository.findById(id)
+                .orElseThrow();
+    }
+
+    @Transactional(readOnly = true)
+    public ReplacementClaim findByDispatchId(Long id) {
+        return replacementClaimRepository.findByDispatch_Id(id)
+                .orElseThrow(()->new RuntimeException("No se encontro el reclamo asociado al despacho"));
+    }
+
     @Override
     @Transactional
     public ReplacementClaimResponse update(Long id, ReplacementClaimUpdateRequest request) {
@@ -85,6 +97,19 @@ public class ReplacementClaimService implements IReplacementClaimService {
 
         ReplacementClaim updatedClaim = replacementClaimRepository.save(claim);
         return replacementClaimMapper.toResponse(updatedClaim);
+    }
+
+    @Override
+    @Transactional
+    public void updateReplacementStatus(Long dispatch_id, Status status) {
+        ReplacementClaim claim = replacementClaimRepository
+                .findByDispatch_Id(dispatch_id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No se encontró un reclamo asociado al despacho: " + dispatch_id
+                ));
+
+        claim.setStatus(status);
+        replacementClaimRepository.save(claim);
     }
 
     @Override
