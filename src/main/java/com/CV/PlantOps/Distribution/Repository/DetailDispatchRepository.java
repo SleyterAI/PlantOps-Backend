@@ -33,4 +33,6 @@ public interface DetailDispatchRepository extends JpaRepository<DetailDispatch, 
     long countByStatus(DispatchStatus status);
 
     List<DetailDispatch> findTop10ByStatusOrderByIdDesc(DispatchStatus status);
+
+    boolean existsByQualityInspection_Id(Long qualityInspectionId);
 }
