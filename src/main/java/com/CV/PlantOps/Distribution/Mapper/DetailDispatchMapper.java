@@ -31,6 +31,7 @@ public interface DetailDispatchMapper {
     @Mapping(target = "qualityResult", source = "qualityInspection.result")
     @Mapping(target = "origin", source = "originHeadquarter.name")
     @Mapping(target = "destination", source = "destinationHeadquarter.name")
+    @Mapping(target = "product_name", source = "qualityInspection.batch.productionOrder.product.name")
     DetailDispatchResponse toResponse(DetailDispatch detailDispatch);
 
     List<DetailDispatchResponse> toResponseList(List<DetailDispatch> detailDispatches);

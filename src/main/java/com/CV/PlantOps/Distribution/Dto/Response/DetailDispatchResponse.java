@@ -13,5 +13,7 @@ public record DetailDispatchResponse(
         String destination,
         LocalDateTime departureDate,
         LocalDateTime estimatedArrivalDate,
-        DispatchStatus status
+        DispatchStatus status,
+        Boolean isReplacement,
+        String product_name
 ) {}
