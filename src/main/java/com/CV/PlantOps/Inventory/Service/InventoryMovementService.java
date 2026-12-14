@@ -42,7 +42,7 @@ public class InventoryMovementService implements IInventoryMovementService {
     @Override
     @Transactional
     @CacheEvict(value = "invMovements", allEntries = true)
-    public InventoryMovement create(Authentication authentication, InventoryMovementRequest request, Long batchId) {
+    public InventoryMovement create(Authentication authentication, Long detailDispatchId, Long batchId, BigDecimal quantity) {
         // 1. User
         if (authentication == null || !(authentication.getPrincipal() instanceof CustomUserDetails userDetails)) {
             throw new AccessDeniedException("Usuario no autenticado");
@@ -53,12 +53,8 @@ public class InventoryMovementService implements IInventoryMovementService {
                 .orElseThrow(() -> new EntityNotFoundException("No existe el usuario con ID: " + DEFAULT_USER_ID));
 
         // 2. Detail dispatch
-        DetailDispatch detailDispatch = detailDispatchRepository.findById(request.detailDispatchId())
-                .orElseThrow(() -> new EntityNotFoundException("No existe DetailDispatch con ID: " + request.detailDispatchId()));
-
-        // 3. Build inventory movement
-        HeadquarterInventory headquarterInventory = hdInventoryRepository.findByBatch_Id(batchId);
-        BigDecimal quantity = headquarterInventory.getAvailableQuantity();
+        DetailDispatch detailDispatch = detailDispatchRepository.findById(detailDispatchId)
+                .orElseThrow(() -> new EntityNotFoundException("No existe DetailDispatch con ID: " + detailDispatchId));
 
         InventoryMovement movement = InventoryMovement.builder()
                 .user(user)
