@@ -132,11 +132,11 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
     @Override
     @Transactional(readOnly = true)
     @Cacheable(value = "hdInventory", key = "#batchId")
-    public HeadquarterInventoryResponse findByBatchId(Long batchId) {
+    public HeadquarterInventory findByBatchId(Long batchId) {
         if (!batchRepository.existsById(batchId)) {
             throw new RuntimeException("Lote no encontrado: " + batchId);
         }
-        return inventoryMapper.toResponse(inventoryRepository.findByBatch_Id(batchId));
+        return inventoryRepository.findByBatch_Id(batchId);
     }
 
     private HeadquarterInventoryResponse toResponseFefo(HeadquarterInventory inventory) {
@@ -174,18 +174,19 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
         };
     }
 
-    public void updateAvailableQuantity(Long batchId, DetailDispatch dispatch){
+    public void updateAvailableQuantity(Long batchId, DetailDispatch dispatch, BigDecimal quantity) {
         HeadquarterInventory headquarterInventory = inventoryRepository.findByBatch_Id(batchId);
 
-       //BigDecimal hqQuantity = headquarterInventory.getAvailableQuantity(); //430
-        //BigDecimal dispatchQuantity = dispatch.getQualityInspection().getBatch().getInitialQuantity(); //450
+        BigDecimal hqQuantity = headquarterInventory.getAvailableQuantity(); //430
+        BigDecimal newQuantity = hqQuantity.subtract(quantity);
 
-        headquarterInventory.setAvailableQuantity(BigDecimal.ZERO);
+        headquarterInventory.setAvailableQuantity(newQuantity);
+        headquarterInventory.setDate(LocalDate.now());
         inventoryRepository.save(headquarterInventory);
     }
 
     @CacheEvict(value = "hdInventory", allEntries = true)
-    public void update(Long batchId, BigDecimal availableQuantity, BigDecimal withheldQuantity){
+    public void update(Long batchId, BigDecimal availableQuantity, BigDecimal withheldQuantity) {
         HeadquarterInventory headquarterInventory = inventoryRepository.findByBatch_Id(batchId);
 
         headquarterInventory.setAvailableQuantity(availableQuantity);
