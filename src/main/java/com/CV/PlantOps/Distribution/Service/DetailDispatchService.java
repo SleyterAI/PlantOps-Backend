@@ -3,6 +3,7 @@ package com.CV.PlantOps.Distribution.Service;
 import com.CV.PlantOps.Distribution.Dto.Request.DetailDispatchRequest;
 import com.CV.PlantOps.Distribution.Dto.Request.RepositionRequest;
 import com.CV.PlantOps.Distribution.Dto.Response.DetailDispatchResponse;
+import com.CV.PlantOps.Distribution.Dto.Response.TimeLineResponse;
 import com.CV.PlantOps.Distribution.Entity.Batch;
 import com.CV.PlantOps.Distribution.Entity.DetailDispatch;
 import com.CV.PlantOps.Distribution.Entity.Location;
@@ -22,6 +23,7 @@ import com.CV.PlantOps.Quality.Enum.QualityStatus;
 import com.CV.PlantOps.Quality.Repository.QualityInspectionRepository;
 import com.CV.PlantOps.Quality.Service.QualityInspectionService;
 import com.CV.PlantOps.Replacements.Entity.ReplacementClaim;
+import com.CV.PlantOps.Replacements.Enum.Status;
 import com.CV.PlantOps.Replacements.Repository.ReplacementClaimRepository;
 import com.CV.PlantOps.Replacements.Service.ReplacementClaimService;
 import lombok.RequiredArgsConstructor;
@@ -106,7 +108,7 @@ public class DetailDispatchService implements IDetailDispatchService {
 
         // 4. Reposition
         ReplacementClaim claim = replacementService.findByDispatchId(request.detailDispatchId());
-        validateReplacementProduct(claim, qualityInspection);
+        validateReplacementProduct(claim, qualityInspection); // also validates status
 
         /** Dates */
         LocalDateTime departureDate = LocalDateTime.now();
@@ -124,6 +126,23 @@ public class DetailDispatchService implements IDetailDispatchService {
                 .stream()
                 .map(detailDispatchMapper::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public TimeLineResponse getTimeLineData(Long dispatchId){
+        DetailDispatch dispatch = detailDispatchRepository.findById(dispatchId)
+                .orElseThrow(() -> new RuntimeException(
+                        "Despacho no encontrado"));
+
+        Long locationId = dispatch.getOriginHeadquarter().getId();
+        Long batchId = dispatch.getQualityInspection().getBatch().getId();
+
+        HeadquarterInventory hqInventory = hqRepository.findInventoryByLocationAndBatch(locationId, batchId)
+                .orElseThrow(() -> new RuntimeException(
+                        "No existe inventario del lote " + batchId + " en la sede " + locationId));
+        /**implementar cantidad q se envia por lotes <no se envia todo el lote>*/
+
+        return detailDispatchMapper.toTimeLine(dispatch, hqInventory);
     }
 
     @Override
@@ -210,9 +229,12 @@ public class DetailDispatchService implements IDetailDispatchService {
 
         if (!Objects.equals(originalProduct.getId(), replacementProduct.getId())) {
             throw new IllegalArgumentException(
-                    "La reposición debe ser del mismo producto. Original: "
-                            + originalProduct.getName()
+                    "La reposición debe ser del mismo producto. Original: " + originalProduct.getName()
                             + ", reposición: " + replacementProduct.getName());
+        }
+
+        if(claim.getStatus() == Status.SOLUCIONADO){
+            throw new IllegalArgumentException("Reposicion ya SOLUCIONADA");
         }
     }
 

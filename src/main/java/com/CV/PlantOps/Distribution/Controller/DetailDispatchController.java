@@ -1,8 +1,10 @@
 package com.CV.PlantOps.Distribution.Controller;
 
 import com.CV.PlantOps.Distribution.Dto.Request.DetailDispatchRequest;
+import com.CV.PlantOps.Distribution.Dto.Request.DispatchRequest;
 import com.CV.PlantOps.Distribution.Dto.Request.RepositionRequest;
 import com.CV.PlantOps.Distribution.Dto.Response.DetailDispatchResponse;
+import com.CV.PlantOps.Distribution.Dto.Response.TimeLineResponse;
 import com.CV.PlantOps.Distribution.Entity.DetailDispatch;
 import com.CV.PlantOps.Distribution.Service.DetailDispatchService;
 import com.CV.PlantOps.Inventory.Dto.Request.InventoryMovementRequest;
@@ -67,5 +69,10 @@ public class DetailDispatchController {
     @GetMapping
     public ResponseEntity<List<DetailDispatchResponse>> findAll() {
         return ResponseEntity.ok(detailDispatchService.findAll());
+    }
+
+    @PostMapping("/traceability")
+    public ResponseEntity<TimeLineResponse> getTimeLine(@Valid @RequestBody DispatchRequest request) {
+        return ResponseEntity.ok(detailDispatchService.getTimeLineData(request.dispatchId()));
     }
 }
