@@ -26,8 +26,8 @@ public interface DetailDispatchRepository extends JpaRepository<DetailDispatch, 
                                      @Param("now") LocalDateTime now,
                                      Pageable pageable);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<DetailDispatch> findById(Long id);
+    //@Lock(LockModeType.PESSIMISTIC_WRITE)
+    //Optional<DetailDispatch> findById(Long id);
 
     /** Dashboard */
     long countByStatus(DispatchStatus status);
