@@ -37,12 +37,12 @@ public class DetailDispatchController {
         DetailDispatch response = detailDispatchService.createDispatch(request);
 
         /** create inventory movement*/
-        InventoryMovementRequest invRequest = new InventoryMovementRequest(response.getId());
+        Long detailDispatchId = response.getId();
         Long batchId = response.getQualityInspection().getBatch().getId();
-        inventoryMovementService.create(authentication, invRequest, batchId);
+        inventoryMovementService.create(authentication, detailDispatchId, batchId, request.quantity());
 
         /** update headquarter inventory */
-        hdInventoryService.updateAvailableQuantity(batchId, response);
+        hdInventoryService.updateAvailableQuantity(batchId, response, request.quantity());
 
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
@@ -53,12 +53,12 @@ public class DetailDispatchController {
         DetailDispatch response = detailDispatchService.createReposition(request);
 
         /** create inventory movement*/
-        InventoryMovementRequest invRequest = new InventoryMovementRequest(response.getId());
+        Long detailDispatchId = response.getId();
         Long batchId = response.getQualityInspection().getBatch().getId();
-        inventoryMovementService.create(authentication, invRequest, batchId);
+        inventoryMovementService.create(authentication, detailDispatchId, batchId, request.quantity());
 
         /** update headquarter inventory */
-        hdInventoryService.updateAvailableQuantity(batchId, response);
+        hdInventoryService.updateAvailableQuantity(batchId, response, request.quantity());
 
         /** update replacement status */
         replacementClaimService.updateReplacementStatus(request.detailDispatchId(), Status.SOLUCIONADO);
