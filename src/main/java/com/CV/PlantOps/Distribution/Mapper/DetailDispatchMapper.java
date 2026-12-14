@@ -2,7 +2,9 @@ package com.CV.PlantOps.Distribution.Mapper;
 
 import com.CV.PlantOps.Distribution.Dto.Request.DetailDispatchRequest;
 import com.CV.PlantOps.Distribution.Dto.Response.DetailDispatchResponse;
+import com.CV.PlantOps.Distribution.Dto.Response.TimeLineResponse;
 import com.CV.PlantOps.Distribution.Entity.DetailDispatch;
+import com.CV.PlantOps.Inventory.Entity.HeadquarterInventory;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -35,4 +37,16 @@ public interface DetailDispatchMapper {
     DetailDispatchResponse toResponse(DetailDispatch detailDispatch);
 
     List<DetailDispatchResponse> toResponseList(List<DetailDispatch> detailDispatches);
+
+    @Mapping(target = "orderProductionCode", source = "dispatch.qualityInspection.batch.productionOrder.orderCode")
+    @Mapping(target = "orderProductionDate", source = "dispatch.qualityInspection.batch.productionOrder.productionDate")
+    @Mapping(target = "initialQuantity", source = "dispatch.qualityInspection.batch.initialQuantity")
+    @Mapping(target = "qualityStatus", source = "dispatch.qualityInspection.result")
+    @Mapping(target = "qualityInspector", source = "dispatch.qualityInspection.inspector.username")
+    @Mapping(target = "qualityInspectionDate", source = "dispatch.qualityInspection.inspectionDate")
+    @Mapping(target = "availableQuantity", source = "inventory.availableQuantity")
+    @Mapping(target = "inventoryDate", source = "inventory.date")
+    @Mapping(target = "dispatchCode", source = "dispatch.dispatchCode")
+    @Mapping(target = "dispatchStatus", source = "dispatch.status")
+    TimeLineResponse toTimeLine(DetailDispatch dispatch, HeadquarterInventory inventory);
 }
