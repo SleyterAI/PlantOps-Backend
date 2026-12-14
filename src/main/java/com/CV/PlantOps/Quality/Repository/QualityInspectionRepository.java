@@ -40,4 +40,16 @@ public interface QualityInspectionRepository extends JpaRepository<QualityInspec
                 )
             """)
     List<QualityInspection> findAllWithDispatch();
+
+    @Query("""
+        SELECT qi
+        FROM QualityInspection qi
+        WHERE EXISTS (
+            SELECT 1
+            FROM HeadquarterInventory hi
+            WHERE hi.batch = qi.batch
+            AND hi.availableQuantity > 0
+        )
+    """)
+    List<QualityInspection> findAllWithAvailableInventory();
 }
