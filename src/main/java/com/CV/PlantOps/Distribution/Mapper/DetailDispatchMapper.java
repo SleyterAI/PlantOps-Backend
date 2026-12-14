@@ -5,6 +5,7 @@ import com.CV.PlantOps.Distribution.Dto.Response.DetailDispatchResponse;
 import com.CV.PlantOps.Distribution.Dto.Response.TimeLineResponse;
 import com.CV.PlantOps.Distribution.Entity.DetailDispatch;
 import com.CV.PlantOps.Inventory.Entity.HeadquarterInventory;
+import com.CV.PlantOps.Inventory.Entity.InventoryMovement;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -44,9 +45,10 @@ public interface DetailDispatchMapper {
     @Mapping(target = "qualityStatus", source = "dispatch.qualityInspection.result")
     @Mapping(target = "qualityInspector", source = "dispatch.qualityInspection.inspector.username")
     @Mapping(target = "qualityInspectionDate", source = "dispatch.qualityInspection.inspectionDate")
-    @Mapping(target = "availableQuantity", source = "inventory.availableQuantity")
-    @Mapping(target = "inventoryDate", source = "inventory.date")
+    @Mapping(target = "availableQuantity", source = "hqInventory.availableQuantity")
+    @Mapping(target = "inventoryDate", source = "hqInventory.date")
     @Mapping(target = "dispatchCode", source = "dispatch.dispatchCode")
     @Mapping(target = "dispatchStatus", source = "dispatch.status")
-    TimeLineResponse toTimeLine(DetailDispatch dispatch, HeadquarterInventory inventory);
+    @Mapping(target = "dispatchQuantity", source = "inventoryMovement.quantity")
+    TimeLineResponse toTimeLine(DetailDispatch dispatch, HeadquarterInventory hqInventory, InventoryMovement inventoryMovement);
 }
