@@ -13,6 +13,6 @@ public record TimeLineResponse(
         BigDecimal availableQuantity,
         LocalDate inventoryDate,
         String dispatchCode,
-        String dispatchStatus
-        //implementar cantidad enviada
+        String dispatchStatus,
+        BigDecimal dispatchQuantity
 ) {}
