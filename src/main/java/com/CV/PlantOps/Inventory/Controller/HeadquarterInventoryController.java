@@ -43,10 +43,4 @@ public class HeadquarterInventoryController {
     public ResponseEntity<List<HeadquarterInventoryResponse>> findByLocationId(@PathVariable Long locationId) {
         return ResponseEntity.ok(inventoryService.findByLocationId(locationId));
     }
-
-    // CONSULTAR INVENTARIO DE UN LOTE
-    @GetMapping("/batch/{batchId}")
-    public ResponseEntity<HeadquarterInventoryResponse> findByBatchId(@PathVariable Long batchId) {
-        return ResponseEntity.ok(inventoryService.findByBatchId(batchId));
-    }
 }
