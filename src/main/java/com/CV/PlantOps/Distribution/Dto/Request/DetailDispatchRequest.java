@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record DetailDispatchRequest(
@@ -15,6 +16,10 @@ public record DetailDispatchRequest(
         @NotNull(message = "La sede de destino es obligatoria")
         @Positive(message = "El ID de destino debe ser mayor a cero")
         Long destinationHqId,
+
+        @NotNull(message = "La cantidad es obligatoria")
+        @Positive(message = "La cantidad debe ser mayor a cero")
+        BigDecimal quantity,
 
         @NotNull(message = "La fecha estimada de llegada es obligatoria")
         @Future(message = "La fecha estimada debe ser futura")
