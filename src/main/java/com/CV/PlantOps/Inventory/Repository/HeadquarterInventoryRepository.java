@@ -6,6 +6,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
@@ -44,4 +45,14 @@ public interface HeadquarterInventoryRepository extends JpaRepository<Headquarte
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<HeadquarterInventory> findByLocationIdAndBatchId(Long locationId, Long batchId);
+
+    @Query("""
+            SELECT hi
+            FROM HeadquarterInventory hi
+            WHERE hi.location.id = :locationId
+              AND hi.batch.id = :batchId
+            """)
+    Optional<HeadquarterInventory> findInventoryByLocationAndBatch(
+            @Param("locationId") Long locationId,
+            @Param("batchId") Long batchId);
 }
