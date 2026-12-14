@@ -12,5 +12,5 @@ public interface IHeadquarterInventoryService {
     HeadquarterInventoryResponse findById(Long id);
     List<HeadquarterInventoryResponse> findAll();
     List<HeadquarterInventoryResponse> findByLocationId(Long locationId);
-    HeadquarterInventoryResponse findByBatchId(Long batchId);
+    HeadquarterInventory findByBatchId(Long batchId);
 }
