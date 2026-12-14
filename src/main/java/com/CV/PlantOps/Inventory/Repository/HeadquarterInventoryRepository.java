@@ -43,6 +43,8 @@ public interface HeadquarterInventoryRepository extends JpaRepository<Headquarte
            """)
     List<SiteStockResponse> findStockBySite();
 
+    /**  others */
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<HeadquarterInventory> findByLocationIdAndBatchId(Long locationId, Long batchId);
 
