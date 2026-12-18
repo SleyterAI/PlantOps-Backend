@@ -4,6 +4,7 @@ import com.CV.PlantOps.Inventory.Service.HeadquarterInventoryService;
 import com.CV.PlantOps.Quality.Dto.Request.QualityInspectionRequest;
 import com.CV.PlantOps.Quality.Dto.Response.ImageResponse;
 import com.CV.PlantOps.Quality.Dto.Response.QualityInspectionResponse;
+import com.CV.PlantOps.Quality.Dto.Response.QualityInspectionSummaryResponse;
 import com.CV.PlantOps.Quality.Entity.QualityInspection;
 import com.CV.PlantOps.Quality.Service.ImageService;
 import com.CV.PlantOps.Quality.Service.QualityInspectionService;
@@ -46,17 +47,17 @@ public class QualityInspectionController {
     }
 
     @GetMapping("/no-dispatch")
-    public ResponseEntity<List<QualityInspectionResponse>> findAllWithoutDispatch() {
+    public ResponseEntity<List<QualityInspectionSummaryResponse>> findAllWithoutDispatch() {
         return ResponseEntity.ok(inspectionService.findAllWithoutDispatch());
     }
 
     @GetMapping("/dispatch")
-    public ResponseEntity<List<QualityInspectionResponse>> findAllWithDispatch() {
+    public ResponseEntity<List<QualityInspectionSummaryResponse>> findAllWithDispatch() {
         return ResponseEntity.ok(inspectionService.findAllWithDispatch());
     }
 
     @GetMapping("/available-inventory")
-    public ResponseEntity<List<QualityInspectionResponse>> findAllWithAvailableInventory() {
+    public ResponseEntity<List<QualityInspectionSummaryResponse>> findAllWithAvailableInventory() {
         return ResponseEntity.ok(inspectionService.findAllWithAvailableInventory());
     }
 
