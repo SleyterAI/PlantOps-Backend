@@ -3,6 +3,7 @@ package com.CV.PlantOps.Quality.Service;
 import com.CV.PlantOps.Dashboard.Service.AuditService;
 import com.CV.PlantOps.Distribution.Entity.Batch;
 import com.CV.PlantOps.Products.Exceptions.ProductNotFoundException;
+import com.CV.PlantOps.Quality.Dto.Response.QualityInspectionSummaryResponse;
 import com.CV.PlantOps.Quality.Enum.QualityStatus;
 import com.CV.PlantOps.Distribution.Repository.BatchRepository;
 import com.CV.PlantOps.Distribution.Service.BatchService;
@@ -54,9 +55,10 @@ public class QualityInspectionService implements IQualityInspectionService {
         if (inspectionRepository.existsByBatchId(request.batchId())){
             throw new IllegalArgumentException("Este lote ya tiene su inspeccion de calidad");
         }
+        /*
         if (batch.getStatus() != QualityStatus.PENDIENTE){
-            throw new IllegalArgumentException("El lote ya esta en PENDIENTE");
-        }
+            throw new IllegalArgumentException("El lote ya tiene inspeccion ");
+        }*/
 
         if (inspector.getRole() != Role.CALIDAD &&
                 inspector.getRole() != Role.ADMIN) {
@@ -104,18 +106,18 @@ public class QualityInspectionService implements IQualityInspectionService {
     }
 
     @Transactional(readOnly = true)
-    public List<QualityInspectionResponse> findAllWithoutDispatch() {
-        return inspectionMapper.toResponseList(inspectionRepository.findAllWithoutDispatch());
+    public List<QualityInspectionSummaryResponse> findAllWithoutDispatch() {
+        return inspectionMapper.toSummaryList(inspectionRepository.findAllWithoutDispatch());
     }
 
     @Transactional(readOnly = true)
-    public List<QualityInspectionResponse> findAllWithDispatch() {
-        return inspectionMapper.toResponseList(inspectionRepository.findAllWithDispatch());
+    public List<QualityInspectionSummaryResponse> findAllWithDispatch() {
+        return inspectionMapper.toSummaryList(inspectionRepository.findAllWithDispatch());
     }
 
     @Transactional(readOnly = true)
-    public List<QualityInspectionResponse> findAllWithAvailableInventory() {
-        return inspectionMapper.toResponseList(inspectionRepository.findAllWithAvailableInventory());
+    public List<QualityInspectionSummaryResponse> findAllWithAvailableInventory() {
+        return inspectionMapper.toSummaryList(inspectionRepository.findAllWithAvailableInventory());
     }
 
     @Override
