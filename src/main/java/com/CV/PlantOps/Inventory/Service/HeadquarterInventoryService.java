@@ -174,7 +174,7 @@ public class HeadquarterInventoryService implements IHeadquarterInventoryService
         };
     }
 
-    public void updateAvailableQuantity(Long batchId, DetailDispatch dispatch, BigDecimal quantity) {
+    public void updateAvailableQuantity(Long batchId, BigDecimal quantity) {
         HeadquarterInventory headquarterInventory = inventoryRepository.findByBatch_Id(batchId);
 
         BigDecimal hqQuantity = headquarterInventory.getAvailableQuantity(); //430
