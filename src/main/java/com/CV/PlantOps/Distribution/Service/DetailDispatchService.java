@@ -71,14 +71,18 @@ public class DetailDispatchService implements IDetailDispatchService {
     @CacheEvict(value = "detailDispatchs", allEntries = true)
     @Transactional
     public DetailDispatch createDispatch(DetailDispatchRequest request) {
+        // 1. Quality inspection
         QualityInspection qualityInspection = findApprovedInspection(request.qualityInspectionId());
+
+        // 2. Location
         Location origin = locationService.findById(ORIGIN_LOCATION_ID);
         Location destination = locationService.findById(request.destinationHqId());
 
+        // 3. validations
         locationValidations(origin, destination);
+        findAvailableInventory(origin, qualityInspection.getBatch(), request.quantity());
 
-        HeadquarterInventory inventory = findAvailableInventory(origin, qualityInspection.getBatch(), request.quantity());
-
+        // 4. Dates
         LocalDateTime departureDate = LocalDateTime.now();
         LocalDateTime estimatedArrivalDate = validateArrivalDate(request.estimatedArrivalDate(), departureDate);
 
@@ -99,13 +103,13 @@ public class DetailDispatchService implements IDetailDispatchService {
 
         // 3. validations
         locationValidations(origin, destination);
-        HeadquarterInventory inventory = findAvailableInventory(origin, qualityInspection.getBatch(), request.quantity());
+        findAvailableInventory(origin, qualityInspection.getBatch(), request.quantity());
 
         // 4. Reposition
         ReplacementClaim claim = replacementService.findByDispatchId(request.detailDispatchId());
         validateReplacementProduct(claim, qualityInspection); // also validates status
 
-        /** Dates */
+        // 5. Dates
         LocalDateTime departureDate = LocalDateTime.now();
         LocalDateTime estimatedArrivalDate = validateArrivalDate(request.estimatedArrivalDate(), departureDate);
 
