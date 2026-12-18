@@ -2,6 +2,7 @@ package com.CV.PlantOps.Quality.Mapper;
 
 import com.CV.PlantOps.Quality.Dto.Request.QualityInspectionRequest;
 import com.CV.PlantOps.Quality.Dto.Response.QualityInspectionResponse;
+import com.CV.PlantOps.Quality.Dto.Response.QualityInspectionSummaryResponse;
 import com.CV.PlantOps.Quality.Entity.QualityInspection;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -34,4 +35,10 @@ public interface QualityInspectionMapper {
     QualityInspectionResponse toResponse(QualityInspection inspection);
 
     List<QualityInspectionResponse> toResponseList(List<QualityInspection> inspections);
+
+    @Mapping(target = "batchCode", source = "batch.batchCode")
+    @Mapping(target = "product_name", source = "batch.productionOrder.product.name")
+    QualityInspectionSummaryResponse toSummary(QualityInspection inspection);
+
+    List<QualityInspectionSummaryResponse> toSummaryList(List<QualityInspection> inspections);
 }
