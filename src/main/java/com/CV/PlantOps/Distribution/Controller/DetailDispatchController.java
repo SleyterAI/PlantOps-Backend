@@ -33,36 +33,13 @@ public class DetailDispatchController {
 
     @PostMapping("/dispatch")
     public ResponseEntity<Void> createDispatch(Authentication authentication, @Valid @RequestBody DetailDispatchRequest request) {
-        /** create detail dispatch */
-        DetailDispatch response = detailDispatchService.createDispatch(request);
-
-        /** create inventory movement*/
-        Long detailDispatchId = response.getId();
-        Long batchId = response.getQualityInspection().getBatch().getId();
-        inventoryMovementService.create(authentication, detailDispatchId, batchId, request.quantity());
-
-        /** update headquarter inventory */
-        hdInventoryService.updateAvailableQuantity(batchId, response, request.quantity());
-
+        detailDispatchService.createDispatch(request);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PostMapping("/reposition")
     public ResponseEntity<Void> createReposition(Authentication authentication, @Valid @RequestBody RepositionRequest request) {
-        /** create detail dispatch */
-        DetailDispatch response = detailDispatchService.createReposition(request);
-
-        /** create inventory movement*/
-        Long detailDispatchId = response.getId();
-        Long batchId = response.getQualityInspection().getBatch().getId();
-        inventoryMovementService.create(authentication, detailDispatchId, batchId, request.quantity());
-
-        /** update headquarter inventory */
-        hdInventoryService.updateAvailableQuantity(batchId, response, request.quantity());
-
-        /** update replacement status */
-        replacementClaimService.updateReplacementStatus(request.detailDispatchId(), Status.SOLUCIONADO);
-
+        detailDispatchService.createReposition(request);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
